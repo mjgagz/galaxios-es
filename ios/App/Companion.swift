@@ -14,6 +14,7 @@ final class Companion: ObservableObject {
     let agenda = AgendaService()
     let faith = FaithService()
     let shortcuts = ShortcutRunner()
+    let quickReplies = QuickReplies()
     /// Samsung's sensors on the watch, through Galaxios Health.
     let readings = WatchReadings()
     /// From Health, for body composition on the watch.
@@ -25,6 +26,7 @@ final class Companion: ObservableObject {
     /// Nil until the watch has said so.
     @Published private(set) var watchDoNotDisturb: Bool?
     @Published private(set) var canSetDoNotDisturb = false
+    @Published private(set) var watchNightMode = false
     /// The watch's display and sound settings, as far as Galaxios may change them.
     @Published private(set) var watchDisplay = WatchDisplay()
     /// Galaxios Health is on the watch.
@@ -52,19 +54,51 @@ final class Companion: ObservableObject {
             shareSteps(celebrates: false)
         }
     }
+    /// Daily sleep goal in minutes (default 8 h = 480 min).
+    @Published var sleepGoalMinutes = UserDefaults.standard.object(forKey: "sleepGoalMinutes") as? Int ?? 480 {
+        didSet {
+            guard sleepGoalMinutes != oldValue else { return }
+            UserDefaults.standard.set(sleepGoalMinutes, forKey: "sleepGoalMinutes")
+            hello()
+            shareSleep(forceReload: true)
+        }
+    }
     @Published var batteryAlerts = UserDefaults.standard.object(forKey: "batteryAlerts") as? Bool ?? true {
         didSet { UserDefaults.standard.set(batteryAlerts, forKey: "batteryAlerts") }
+    }
+    @Published var lowBatteryLevel = UserDefaults.standard.object(forKey: "lowBatteryLevel") as? Int ?? WatchAlert.defaultLowLevel {
+        didSet { UserDefaults.standard.set(lowBatteryLevel, forKey: "lowBatteryLevel") }
+    }
+    @Published var chargeAlertLevel = UserDefaults.standard.object(forKey: "chargeAlertLevel") as? Int ?? WatchAlert.defaultChargeLevel {
+        didSet { UserDefaults.standard.set(chargeAlertLevel, forKey: "chargeAlertLevel") }
     }
     @Published var goalAlerts = UserDefaults.standard.object(forKey: "goalAlerts") as? Bool ?? true {
         didSet { UserDefaults.standard.set(goalAlerts, forKey: "goalAlerts") }
     }
+    @Published var moveReminder = UserDefaults.standard.object(forKey: "moveReminder") as? Bool ?? true {
+        didSet {
+            guard moveReminder != oldValue else { return }
+            UserDefaults.standard.set(moveReminder, forKey: "moveReminder")
+            hello()
+        }
+    }
+    @Published var moveReminderMinutes = UserDefaults.standard.object(forKey: "moveReminderMinutes") as? Int ?? 50 {
+        didSet {
+            guard moveReminderMinutes != oldValue else { return }
+            UserDefaults.standard.set(moveReminderMinutes, forKey: "moveReminderMinutes")
+            hello()
+        }
+    }
 
     private var sharedSteps: StepsSnapshot?
     private var stepsReloadedAt = Date.distantPast
+    private var sharedSleep: SleepSnapshot?
+    private var sleepReloadedAt = Date.distantPast
     private var toldUnits: String?
     private var toldCharging: Bool?
     /// Asked for while the watch was away: told to it when it's back.
     private var waitingDoNotDisturb: Bool?
+    private var waitingFocus: (Bool, Bool, Bool)?
     private var wantsCamera = false
     private var watchRinging: Task<Void, Never>?
     private var wokenAt = Date.distantPast
@@ -84,13 +118,17 @@ final class Companion: ObservableObject {
         link.onMessage = { [weak self] in self?.receive($0) }
         link.onStatus = { [weak self] in self?.tellBattery(); self?.wakeUp() }
         link.onChange = { [weak self] in self?.watchChanged(from: $0, to: $1) }
-        link.onRecords = { [weak self] in self?.shareSteps() }
+        link.onRecords = { [weak self] in self?.shareSteps(); self?.shareSleep() }
         weather.onUpdate = { [weak self] in self?.link.send($0) }
         agenda.onUpdate = { [weak self] in self?.link.send($0) }
         faith.onVerse = { [weak self] in self?.link.send($0) }
         shortcuts.onChange = { [weak self] in
             guard let self else { return }
             self.link.send(self.shortcuts.message)
+        }
+        quickReplies.onChange = { [weak self] in
+            guard let self else { return }
+            self.link.send(self.quickReplies.message)
         }
         faith.onVerseOff = { [weak self] in self?.link.send(Message.json("forget", ["what": "verse"])) }
         finder.onChange = { [weak self] on in self?.link.send(Message.json("ringing", ["on": on])) }
@@ -107,6 +145,7 @@ final class Companion: ObservableObject {
             .sink { [weak self] _ in self?.tellBattery() }.store(in: &subscriptions)
         WatchActions.findWatch = { [weak self] on in await self?.findWatchWhenNear(on) ?? false }
         WatchActions.setDoNotDisturb = { [weak self] on in self?.setDoNotDisturb(on) }
+        WatchActions.setFocus = { [weak self] on, dnd, dim in self?.setFocus(on: on, dnd: dnd, dim: dim) }
         WatchActions.setAlarm = { [weak self] hour, minute, label in
             self?.link.send(Message.json("alarm", ["h": hour, "m": minute, "label": label])) ?? false
         }
@@ -120,7 +159,9 @@ final class Companion: ObservableObject {
     private func hello() {
         let units = DistanceUnits.current.name
         var hello: [String: Any] = [
-            "maxHR": maxHeartRate, "fresh": library.isNew, "units": units, "goal": stepGoal
+            "maxHR": maxHeartRate, "fresh": library.isNew, "units": units,
+            "goal": stepGoal, "sleepGoal": sleepGoalMinutes,
+            "moveAlert": moveReminder, "moveMin": moveReminderMinutes
         ]
         if let profile { hello["profile"] = profile }
         let isSent = link.send(Message.json("hello", hello))
@@ -139,7 +180,9 @@ final class Companion: ObservableObject {
         if let message = agenda.message { link.send(message) }
         link.send(faith.message ?? Message.json("forget", ["what": "verse"]))
         link.send(shortcuts.message)
+        link.send(quickReplies.message)
         if let on = waitingDoNotDisturb { setDoNotDisturb(on) }
+        if let pending = waitingFocus { setFocus(on: pending.0, dnd: pending.1, dim: pending.2) }
         Task {
             await agenda.refresh()
             weather.refresh(olderThan: 1800)
@@ -154,6 +197,7 @@ final class Companion: ObservableObject {
         // The region may have been changed in Settings
         if toldUnits != nil, toldUnits != DistanceUnits.current.name { hello() }
         shareSteps()
+        shareSleep()
         weather.refresh(olderThan: 1800)
         if wantsCamera {
             wantsCamera = false
@@ -257,6 +301,7 @@ final class Companion: ObservableObject {
         case "state":
             watchDoNotDisturb = json["dnd"] as? Bool
             canSetDoNotDisturb = json["dndAllowed"] as? Bool ?? false
+            watchNightMode = json["nightMode"] as? Bool ?? watchNightMode
             if let values = json["disp"] as? [String: Any] { watchDisplay = WatchDisplay(values) }
             hasHealthApp = json["healthApp"] as? Bool ?? hasHealthApp
             night = NightSettings(json["night"] as? [String: Any]) ?? night
@@ -273,12 +318,17 @@ final class Companion: ObservableObject {
     private func watchChanged(from old: WatchSnapshot?, to new: WatchSnapshot) {
         // Charging now: the warning is out of date
         if new.isCharging, old?.isCharging != true { Alerts.remove(Alerts.battery) }
-        guard batteryAlerts, let alert = WatchAlert.of(old, new) else { return }
+        guard batteryAlerts,
+              let alert = WatchAlert.of(old, new, lowLevel: lowBatteryLevel, chargeLevel: chargeAlertLevel) else { return }
         switch alert {
         case .lowBattery(let percent):
             Alerts.show(Alerts.battery, title: "Batería baja del reloj", text: "Queda \(percent)% en \(new.name).")
-        case .fullyCharged:
-            Alerts.show(Alerts.battery, title: "Reloj cargado", text: "\(new.name) está listo para usar.")
+        case .chargeReached(let level):
+            if level >= 100 {
+                Alerts.show(Alerts.battery, title: "Reloj cargado", text: "\(new.name) está listo para usar.")
+            } else {
+                Alerts.show(Alerts.battery, title: "Reloj al \(level)%", text: "\(new.name) alcanzó tu límite de carga (\(level)%).")
+            }
         }
     }
 
@@ -304,6 +354,29 @@ final class Companion: ObservableObject {
         if isFirst || isReached || isActive || -stepsReloadedAt.timeIntervalSinceNow > 20 * 60 {
             stepsReloadedAt = .now
             WidgetCenter.shared.reloadTimelines(ofKind: StepsSnapshot.widgetKind)
+        }
+    }
+
+    /// Keeps the sleep widget up to date without overloading WidgetKit in the background.
+    private func shareSleep(forceReload: Bool = false) {
+        let today = Calendar.current.startOfDay(for: .now)
+        let session = link.archive.lastNightSleep(now: .now)
+        let new = SleepSnapshot(
+            day: today,
+            start: session?.start,
+            end: session?.end,
+            asleepSeconds: session?.asleepSeconds ?? 0,
+            goalMinutes: sleepGoalMinutes
+        )
+        guard new != sharedSleep || forceReload else { return }
+        let isFirst = sharedSleep == nil || sharedSleep?.goalMinutes != new.goalMinutes
+        sharedSleep = new
+        new.save()
+
+        let isActive = UIApplication.shared.applicationState == .active
+        if forceReload || isFirst || isActive || -sleepReloadedAt.timeIntervalSinceNow > 20 * 60 {
+            sleepReloadedAt = .now
+            WidgetCenter.shared.reloadTimelines(ofKind: SleepSnapshot.widgetKind)
         }
     }
 
@@ -398,6 +471,20 @@ final class Companion: ObservableObject {
         } else {
             waitingDoNotDisturb = on
         }
+    }
+
+    func setFocus(on: Bool, dnd: Bool, dim: Bool) {
+        if link.send(Message.json("focus", ["on": on, "dnd": dnd, "dim": dim])) {
+            waitingFocus = nil
+            watchNightMode = on && (dnd || dim)
+            if dnd { watchDoNotDisturb = on }
+        } else {
+            waitingFocus = (on, dnd, dim)
+        }
+    }
+
+    func setNightMode(_ on: Bool) {
+        setFocus(on: on, dnd: on, dim: on)
     }
 
     func setWeather(_ on: Bool) {

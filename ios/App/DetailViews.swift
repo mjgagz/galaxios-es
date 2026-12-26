@@ -98,6 +98,13 @@ struct MetricView: View {
                 Text("Horarios detectados automáticamente por el reloj cuando «Registrar salud» está activo.")
             }
         }
+        if let regularity = link.archive.sleepRegularity(days: 7, goalMinutes: companion.sleepGoalMinutes) {
+            Section("Regularidad (7 días)") {
+                LabeledContent("Acostarse promedio", value: regularity.startTimeText)
+                LabeledContent("Despertar promedio", value: regularity.endTimeText)
+                LabeledContent("Meta cumplida", value: "\(regularity.goalMetDays) de \(regularity.daysSampled) noches")
+            }
+        }
     }
 
     /// This week next to the one before. Today isn't over yet, so it doesn't count.
@@ -119,6 +126,10 @@ struct MetricView: View {
                 if metric == .steps {
                     let days = link.archive.daily(.steps, days: 7, ago: 1)
                     LabeledContent("Meta cumplida", value: "\(days.filter { $0.high >= Double(companion.stepGoal) }.count) de 7 días")
+                } else if metric == .sleep {
+                    let days = link.archive.daily(.sleep, days: 7, ago: 1)
+                    let targetHours = Double(companion.sleepGoalMinutes) / 60.0
+                    LabeledContent("Meta cumplida", value: "\(days.filter { $0.high >= targetHours }.count) de 7 días")
                 }
             } header: {
                 Text("Tendencias")
@@ -188,6 +199,10 @@ struct MetricView: View {
             }
             if metric == .steps, period != .day {
                 RuleMark(y: .value("Meta", companion.stepGoal))
+                    .foregroundStyle(.secondary)
+                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
+            } else if metric == .sleep {
+                RuleMark(y: .value("Meta", Double(companion.sleepGoalMinutes) / 60.0))
                     .foregroundStyle(.secondary)
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
             }

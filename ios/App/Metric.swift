@@ -114,6 +114,40 @@ struct SleepSession: Identifiable, Equatable {
     }
 }
 
+/// Seven-day sleep schedule consistency computed with a 24-hour circular mean.
+struct SleepRegularity: Equatable {
+    let averageStartMinutes: Int
+    let averageEndMinutes: Int
+    let daysSampled: Int
+    let goalMetDays: Int
+
+    var startTimeText: String { Self.format(minutesOfDay: averageStartMinutes) }
+    var endTimeText: String { Self.format(minutesOfDay: averageEndMinutes) }
+
+    static func format(minutesOfDay: Int, calendar: Calendar = .current) -> String {
+        let normalized = ((minutesOfDay % 1440) + 1440) % 1440
+        let start = calendar.startOfDay(for: .now)
+        let date = calendar.date(byAdding: .minute, value: normalized, to: start) ?? start
+        return date.formatted(date: .omitted, time: .shortened)
+    }
+
+    /// Circular mean in minutes since midnight so 23:30 and 00:30 average to 00:00 instead of 12:00.
+    static func circularMeanMinutes(_ values: [Int]) -> Int {
+        guard !values.isEmpty else { return 0 }
+        let twoPi = 2.0 * Double.pi
+        var sumSin = 0.0
+        var sumCos = 0.0
+        for value in values {
+            let angle = twoPi * (Double(((value % 1440) + 1440) % 1440) / 1440.0)
+            sumSin += sin(angle)
+            sumCos += cos(angle)
+        }
+        var meanAngle = atan2(sumSin, sumCos)
+        if meanAngle < 0 { meanAngle += twoPi }
+        return Int((meanAngle / twoPi * 1440.0).rounded()) % 1440
+    }
+}
+
 extension HealthArchive {
     /// Gaps up to 2 hours merge brief wakeups into the same sleep session; longer gaps stay separate.
     static let sleepMergeGapSeconds = 2 * 3600
@@ -191,6 +225,30 @@ extension HealthArchive {
 
     func lastNightSleep(now: Date = .now, calendar: Calendar = .current) -> SleepSession? {
         sleepSession(on: now, calendar: calendar)
+    }
+
+    func sleepRegularity(
+        days: Int = 7, goalMinutes: Int, now: Date = .now, calendar: Calendar = .current
+    ) -> SleepRegularity? {
+        let grouped = byDay(.sleep, days: days, now: now, calendar: calendar)
+        let primaries = grouped.compactMap { day, records in
+            Self.primarySleep(in: Self.clusterSleep(records, day: day))
+        }
+        guard primaries.count >= 2 else { return nil }
+        func minutesOfDay(_ date: Date) -> Int {
+            let comps = calendar.dateComponents([.hour, .minute], from: date)
+            return (comps.hour ?? 0) * 60 + (comps.minute ?? 0)
+        }
+        let avgStart = SleepRegularity.circularMeanMinutes(primaries.map { minutesOfDay($0.start) })
+        let avgEnd = SleepRegularity.circularMeanMinutes(primaries.map { minutesOfDay($0.end) })
+        let goalSeconds = max(goalMinutes, 1) * 60
+        let goalMet = primaries.filter { $0.asleepSeconds >= goalSeconds }.count
+        return SleepRegularity(
+            averageStartMinutes: avgStart,
+            averageEndMinutes: avgEnd,
+            daysSampled: primaries.count,
+            goalMetDays: goalMet
+        )
     }
 
     /// The moment that decides which day a record counts for, in seconds since 1970. A night

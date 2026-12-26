@@ -25,8 +25,10 @@
     <string name="find_app_name">Buscar iPhone</string>
     <string name="today_tile_label">Hoy</string>
     <string name="activity_tile_label">Actividad</string>
+    <string name="sleep_tile_label">Sueño</string>
     <string name="steps_complication">Pasos</string>
     <string name="heart_complication">Pulso</string>
+    <string name="sleep_complication">Sueño</string>
     <string name="battery_complication">Batería iPhone</string>
     <string name="weather_complication">Clima</string>
     <string name="event_complication">Próximo evento</string>

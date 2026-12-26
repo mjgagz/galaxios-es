@@ -131,6 +131,60 @@ object WatchSettings {
         }
     }.onFailure { Log.w(TAG, "Couldn't change $key", it) }.getOrDefault(false)
 
+    data class DisplaySnapshot(
+        val autoBrightness: Int? = null,
+        val brightness: Int? = null,
+        val aod: Int? = null,
+        val raiseToWake: Int? = null
+    )
+
+    fun readDisplaySnapshot(context: Context): DisplaySnapshot {
+        val resolver = context.contentResolver
+        return DisplaySnapshot(
+            autoBrightness = if (canWriteSystem(context)) runCatching {
+                Settings.System.getInt(resolver, AUTO_BRIGHTNESS)
+            }.getOrNull() else null,
+            brightness = if (canWriteSystem(context)) runCatching {
+                Settings.System.getInt(resolver, BRIGHTNESS)
+            }.getOrNull() else null,
+            aod = if (canWriteSecure(context)) runCatching {
+                Settings.Global.getInt(resolver, ALWAYS_ON)
+            }.getOrNull() else null,
+            raiseToWake = if (canWriteSecure(context)) runCatching {
+                Settings.Global.getInt(resolver, RAISE_TO_WAKE)
+            }.getOrNull() else null
+        )
+    }
+
+    fun applyNightDisplay(context: Context, dimBrightness: Int = 10) {
+        val resolver = context.contentResolver
+        runCatching {
+            if (canWriteSystem(context)) {
+                Settings.System.putInt(resolver, AUTO_BRIGHTNESS, 0)
+                Settings.System.putInt(resolver, BRIGHTNESS, dimBrightness.coerceIn(1, 255))
+            }
+            if (canWriteSecure(context)) {
+                Settings.Global.putInt(resolver, ALWAYS_ON, 0)
+                Settings.Global.putInt(resolver, RAISE_TO_WAKE, 0)
+            }
+        }.onFailure { Log.w(TAG, "Couldn't apply night display", it) }
+    }
+
+    /** Restores brightness before auto-brightness so automatic mode isn't overwritten. */
+    fun restoreDisplaySnapshot(context: Context, snapshot: DisplaySnapshot) {
+        val resolver = context.contentResolver
+        runCatching {
+            if (canWriteSystem(context)) {
+                snapshot.brightness?.let { Settings.System.putInt(resolver, BRIGHTNESS, it.coerceIn(1, 255)) }
+                snapshot.autoBrightness?.let { Settings.System.putInt(resolver, AUTO_BRIGHTNESS, it) }
+            }
+            if (canWriteSecure(context)) {
+                snapshot.aod?.let { Settings.Global.putInt(resolver, ALWAYS_ON, it) }
+                snapshot.raiseToWake?.let { Settings.Global.putInt(resolver, RAISE_TO_WAKE, it) }
+            }
+        }.onFailure { Log.w(TAG, "Couldn't restore display snapshot", it) }
+    }
+
     /** Calls [changed] when any of them changes on the watch itself. */
     fun watch(context: Context, changed: () -> Unit) {
         val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {

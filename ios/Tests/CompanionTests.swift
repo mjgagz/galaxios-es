@@ -215,8 +215,14 @@ final class MessageTests: XCTestCase {
 }
 
 final class WatchAlertTests: XCTestCase {
-    private func alert(_ before: Int?, _ battery: Int?, charging: Bool = false) -> WatchAlert? {
-        WatchAlert.of(WatchSnapshot(battery: before), WatchSnapshot(battery: battery, isCharging: charging))
+    private func alert(
+        _ before: Int?, _ battery: Int?, charging: Bool = false,
+        lowLevel: Int = WatchAlert.defaultLowLevel, chargeLevel: Int = WatchAlert.defaultChargeLevel
+    ) -> WatchAlert? {
+        WatchAlert.of(
+            WatchSnapshot(battery: before), WatchSnapshot(battery: battery, isCharging: charging),
+            lowLevel: lowLevel, chargeLevel: chargeLevel
+        )
     }
 
     func testOnlyWhenItHappens() {
@@ -224,10 +230,15 @@ final class WatchAlertTests: XCTestCase {
         XCTAssertEqual(alert(40, 12), .lowBattery(12))
         XCTAssertNil(alert(20, 19))
         XCTAssertNil(alert(30, 15, charging: true))
-        XCTAssertEqual(alert(99, 100, charging: true), .fullyCharged)
+        XCTAssertEqual(alert(99, 100, charging: true), .chargeReached(100))
         XCTAssertNil(alert(100, 100, charging: true))
         XCTAssertNil(alert(nil, 5))
         XCTAssertNil(WatchAlert.of(nil, WatchSnapshot(battery: 5)))
+        // Custom thresholds
+        XCTAssertEqual(alert(16, 15, lowLevel: 15), .lowBattery(15))
+        XCTAssertNil(alert(21, 20, lowLevel: 15))
+        XCTAssertEqual(alert(79, 80, charging: true, chargeLevel: 80), .chargeReached(80))
+        XCTAssertNil(alert(80, 81, charging: true, chargeLevel: 80))
     }
 }
 
@@ -266,6 +277,16 @@ final class StepsSnapshotTests: XCTestCase {
     }
 }
 
+final class SleepSnapshotTests: XCTestCase {
+    func testResetsNextDayAndFormatsDuration() {
+        let today = SleepSnapshot.example
+        XCTAssertNotNil(today.current(on: today.day.addingTimeInterval(3600)))
+        XCTAssertNil(today.current(on: today.day.addingTimeInterval(30 * 3600)))
+        XCTAssertEqual(today.durationShort, "7h 30m")
+        XCTAssertEqual(today.progress, 7.5 / 8.0, accuracy: 0.001)
+    }
+}
+
 final class TrainingSnapshotTests: XCTestCase {
     func testDaysMoveAlong() {
         let today = Calendar.current.startOfDay(for: .now)
@@ -299,5 +320,36 @@ final class EcgReadingTests: XCTestCase {
         ]))
         XCTAssertNil(legacy.ecgRhythm)
         XCTAssertEqual(legacy.detail, "30 segundos, una derivación")
+    }
+}
+
+@MainActor
+final class QuickRepliesTests: XCTestCase {
+    func testDefaultsAddDedupLimitResetAndMessage() throws {
+        let suiteName = "QuickRepliesTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let replies = QuickReplies(store: defaults, key: "replies")
+        XCTAssertEqual(replies.items, QuickReplies.defaults)
+
+        replies.add("  Ya salí  ")
+        replies.add("Ya salí")
+        replies.add("   ")
+        XCTAssertEqual(replies.items.last, "Ya salí")
+        XCTAssertEqual(replies.items.filter { $0 == "Ya salí" }.count, 1)
+
+        replies.add(String(repeating: "x", count: 100))
+        XCTAssertEqual(replies.items.last?.count, QuickReplies.maxLength)
+
+        for i in 1...15 { replies.add("Extra \(i)") }
+        XCTAssertEqual(replies.items.count, QuickReplies.maxCount)
+
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: replies.message) as? [String: Any])
+        XCTAssertEqual(json["t"] as? String, "replies")
+        XCTAssertEqual(json["items"] as? [String], replies.items)
+
+        replies.reset()
+        XCTAssertEqual(replies.items, QuickReplies.defaults)
     }
 }

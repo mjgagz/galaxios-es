@@ -72,6 +72,9 @@ struct ControlsView: View {
                         IconLabel("No molestar en el reloj", symbol: "moon.fill", color: .indigo)
                     }
                     .disabled(!companion.canSetDoNotDisturb)
+                    Toggle(isOn: Binding(get: { companion.watchNightMode }, set: { companion.setNightMode($0) })) {
+                        IconLabel("Modo noche en el reloj", symbol: "bed.double.fill", color: .indigo)
+                    }
                     Button { companion.showsCamera = true } label: {
                         IconLabel("Cámara para el reloj", symbol: "camera.fill", color: .gray)
                     }
@@ -119,8 +122,11 @@ struct ControlsView: View {
                     NavigationLink { ShortcutsEditor(shortcuts: companion.shortcuts) } label: {
                         IconLabel("Atajos en el reloj", symbol: "bolt.fill", color: .purple)
                     }
+                    NavigationLink { QuickRepliesEditor(replies: companion.quickReplies) } label: {
+                        IconLabel("Respuestas rápidas", symbol: "text.bubble.fill", color: .green)
+                    }
                 } footer: {
-                    Text("Ejecuta tus atajos desde el reloj.")
+                    Text("Ejecuta tus atajos y edita las respuestas rápidas de mensajes desde el reloj.")
                 }
 
                 FaithSection(faith: companion.faith)
@@ -129,16 +135,37 @@ struct ControlsView: View {
                     Stepper(value: $companion.stepGoal, in: 1000...50_000, step: 500) {
                         LabeledContent("Pasos diarios", value: companion.stepGoal.formatted())
                     }
+                    Stepper(value: $companion.sleepGoalMinutes, in: 300...720, step: 30) {
+                        let h = companion.sleepGoalMinutes / 60
+                        let m = companion.sleepGoalMinutes % 60
+                        LabeledContent("Sueño diario", value: m == 0 ? "\(h) h" : "\(h) h \(m) min")
+                    }
                 } header: {
-                    Text("Meta")
+                    Text("Metas")
                 }
 
                 Section {
                     Toggle(isOn: $companion.batteryAlerts) {
                         IconLabel("Batería del reloj", symbol: "battery.25percent", color: .green)
                     }
+                    if companion.batteryAlerts {
+                        Picker("Batería baja", selection: $companion.lowBatteryLevel) {
+                            ForEach([10, 15, 20, 25, 30], id: \.self) { Text("\($0)%").tag($0) }
+                        }
+                        Picker("Aviso de carga", selection: $companion.chargeAlertLevel) {
+                            ForEach([80, 85, 90, 95, 100], id: \.self) { Text("\($0)%").tag($0) }
+                        }
+                    }
                     Toggle(isOn: $companion.goalAlerts) {
                         IconLabel("Meta de pasos", symbol: "figure.walk", color: .pink)
+                    }
+                    Toggle(isOn: $companion.moveReminder) {
+                        IconLabel("Aviso de sedentarismo", symbol: "figure.stand", color: .orange)
+                    }
+                    if companion.moveReminder {
+                        Picker("Intervalo", selection: $companion.moveReminderMinutes) {
+                            ForEach([30, 45, 50, 60, 90], id: \.self) { Text("\($0) min").tag($0) }
+                        }
                     }
                     if !alertsAllowed {
                         Button("Permitir notificaciones") {
@@ -154,7 +181,7 @@ struct ControlsView: View {
                     Text("Alertas")
                 } footer: {
                     Text(alertsAllowed
-                        ? "Cuando la batería del reloj esté baja o llena, y cuando cumplas tu meta."
+                        ? "Avisos de batería baja o límite de carga, meta de pasos y sedentarismo (9:00–22:00)."
                         : "Las notificaciones de Galaxios están desactivadas. Buscar iPhone y la cámara también las necesitan.")
                 }
 
@@ -192,7 +219,7 @@ struct ControlsView: View {
         if !companion.canSetDoNotDisturb {
             return "Para usar No molestar, permite el acceso de No molestar a Galaxios en el reloj."
         }
-        return "Para silenciar el reloj junto con tu iPhone, agrega el filtro Galaxy Watch a un Enfoque en Configuración."
+        return "Para silenciar o atenuar el reloj junto con tu iPhone, agrega el filtro Galaxy Watch a un Enfoque en Configuración (No molestar y/o Modo noche)."
     }
 }
 
@@ -325,5 +352,43 @@ private struct ShortcutsEditor: View {
     private func add() {
         shortcuts.add(name)
         name = ""
+    }
+}
+
+private struct QuickRepliesEditor: View {
+    @ObservedObject var replies: QuickReplies
+    @State private var draft = ""
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(Array(replies.items.enumerated()), id: \.offset) { _, phrase in
+                    Text(phrase)
+                }
+                .onDelete { replies.items.remove(atOffsets: $0) }
+                .onMove { replies.items.move(fromOffsets: $0, toOffset: $1) }
+                if replies.items.count < QuickReplies.maxCount {
+                    HStack {
+                        TextField("Nueva respuesta", text: $draft)
+                            .submitLabel(.done)
+                            .onSubmit(add)
+                        Button("Agregar", action: add)
+                            .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    }
+                }
+            } footer: {
+                Text("Se sincronizan automáticamente con tu reloj para responder mensajes (máximo \(QuickReplies.maxCount)).")
+            }
+            Section {
+                Button("Restablecer predeterminadas") { replies.reset() }
+            }
+        }
+        .navigationTitle("Respuestas rápidas")
+        .toolbar { EditButton() }
+    }
+
+    private func add() {
+        replies.add(draft)
+        draft = ""
     }
 }

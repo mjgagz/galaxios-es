@@ -27,6 +27,9 @@ class SettingsManager(context: Context) {
         private const val KEY_CALLS_ON_WATCH = "calls_on_watch"
         private const val KEY_PHONE_BATTERY_ALERT = "phone_battery_alert"
         private const val KEY_LEFT_BEHIND_ALERT = "left_behind_alert"
+        private const val KEY_MOVE_REMINDER = "move_reminder"
+        private const val KEY_MOVE_REMINDER_MINUTES = "move_reminder_minutes"
+        private const val DEFAULT_MOVE_REMINDER_MINUTES = 50
         private const val KEY_CALL_PERMISSIONS_ASKED = "call_permissions_asked"
         private const val KEY_MUTED_APPS = "muted_apps"
         private const val KEY_CATEGORY_PREFIX = "category_enabled_"
@@ -154,6 +157,29 @@ class SettingsManager(context: Context) {
     fun setLeftBehindAlert(enabled: Boolean) {
         prefs.edit().putBoolean(KEY_LEFT_BEHIND_ALERT, enabled).apply()
         _leftBehindAlert.value = enabled
+    }
+
+    private val _moveReminder = MutableStateFlow(prefs.getBoolean(KEY_MOVE_REMINDER, true))
+    val moveReminder: StateFlow<Boolean> = _moveReminder.asStateFlow()
+
+    val isMoveReminderEnabled: Boolean
+        get() = prefs.getBoolean(KEY_MOVE_REMINDER, true)
+
+    fun setMoveReminder(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_MOVE_REMINDER, enabled).apply()
+        _moveReminder.value = enabled
+    }
+
+    private val _moveReminderMinutesState = MutableStateFlow(prefs.getInt(KEY_MOVE_REMINDER_MINUTES, DEFAULT_MOVE_REMINDER_MINUTES))
+    val moveReminderMinutesFlow: StateFlow<Int> = _moveReminderMinutesState.asStateFlow()
+
+    val moveReminderMinutes: Int
+        get() = prefs.getInt(KEY_MOVE_REMINDER_MINUTES, DEFAULT_MOVE_REMINDER_MINUTES)
+
+    fun setMoveReminderMinutes(minutes: Int) {
+        val clamped = minutes.coerceIn(30, 120)
+        prefs.edit().putInt(KEY_MOVE_REMINDER_MINUTES, clamped).apply()
+        _moveReminderMinutesState.value = clamped
     }
 
     fun setShowPhoneInfo(enabled: Boolean) {

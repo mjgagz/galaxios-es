@@ -38,6 +38,8 @@ abstract class GlanceTile : TileService() {
         const val RED = 0xFFFF453A.toInt()
         const val ORANGE = 0xFFFF9F0A.toInt()
         const val PINK = 0xFFFF375F.toInt()
+        const val INDIGO = 0xFF5E5CE6.toInt()
+        const val TEAL = 0xFF40C8E0.toInt()
 
         /** The same color, dark: behind a button's symbol, or the rest of a ring. */
         fun dark(color: Int): Int {

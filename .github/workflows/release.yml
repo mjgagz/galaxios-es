@@ -6,17 +6,17 @@ on:
       tag:
         description: Release tag
         required: true
-        default: v1.6.3
+        default: v1.7.0
         type: string
       version_name:
         description: Android versionName
         required: true
-        default: 1.6.3
+        default: 1.7.0
         type: string
       version_code:
         description: Android versionCode
         required: true
-        default: "10603"
+        default: "10700"
         type: string
       ios_run_id:
         description: GitHub Actions run ID carrying Galaxios-ipa artifact
@@ -78,19 +78,25 @@ jobs:
         run: |
           set -euo pipefail
           cat <<'EOF' > "$RUNNER_TEMP/notes.md"
-          Actualización en español (México / Latinoamérica) de Galaxios **1.6.3** para **Galaxy Watch (Wear OS)** e **iPhone (iOS)**.
+          Actualización mayor en español (México / Latinoamérica) de Galaxios **1.7.0** para **Galaxy Watch (Wear OS)** e **iPhone (iOS)**.
 
           ### Novedades
-          - **Horarios de sueño (Inicio y Fin) en el reloj:** nueva tarjeta de **Sueño** en la pantalla **Salud** con duración, hora de inicio, hora de fin y siestas separadas, además del rango horario en la notificación de **Resumen matutino**.
-          - **Horarios de sueño en el iPhone:** la tarjeta de **Sueño** en **Resumen** muestra el rango horario de anoche; al abrir **Sueño** verás el detalle de **Inicio / Fin / Duración**, el historial nocturno en **Horarios de sueño** y los horarios al deslizar sobre la gráfica (`S`/`M`).
-          - **Firma persistente del APK:** a partir de esta versión, las futuras actualizaciones del reloj podrán instalarse directamente desde **Galaxios › Ajustes › Actualización** sin desinstalar la app.
-
-          ### Nota sobre la detección de sueño
-          Galaxios utiliza los registros automáticos de **Wear OS Health Services** cuando **Registrar salud** está activo (Samsung mantiene privada la base interna de Samsung Health y sus fases REM / profundo / ligero). Los horarios se agrupan fusionando despertares breves (≤ 2 h) y separando siestas más lejanas (> 2 h).
+          1. **Ecosistema completo de sueño:**
+             - Meta diaria de sueño configurable desde el iPhone (**Reloj › Metas › Sueño diario**) con línea guía en la gráfica (`S`/`M`) y conteo de noches cumplidas.
+             - Sección **Regularidad (7 días)** con hora promedio de acostarte y despertar (media circular para cruces de medianoche).
+             - **Widget de Sueño** para pantalla de inicio y pantalla de bloqueo del iPhone y atajo de Siri (*"¿Cuánto dormí en Galaxios?"*).
+             - **Tarjeta (*Tile*) de Sueño** y **complicación de Sueño** para la carátula del Galaxy Watch.
+          2. **Modo Noche automático sincronizado con Enfoque:**
+             - Nuevo interruptor **Modo noche en el reloj** y parámetro en el filtro de Enfoque **Galaxy Watch** (iOS) que activa No molestar, apaga Pantalla siempre activa / levantar para activar y baja el brillo durante la noche, restaurando tus valores diurnos al salir.
+          3. **Salud proactiva y batería personalizable:**
+             - **Aviso de sedentarismo ("Hora de moverte")** configurable (30–120 min, horario activo 9:00–22:00) que respeta No molestar, sueño, entrenamientos y cuando te quitas el reloj.
+             - **Alertas de batería del reloj personalizables:** elige el umbral de batería baja (10%–30%) y el límite de carga (80%–100%) en **Reloj › Alertas**.
+          4. **Respuestas rápidas editables desde el iPhone:**
+             - Agrega, borra, ordena y restablece tus frases desde **Reloj › Respuestas rápidas** (hasta 12 frases sincronizadas automáticamente con las notificaciones del reloj).
 
           ### Actualización (sin PC)
-          - **iPhone:** instala `Galaxios.ipa` encima con `siboot` (en `a-Shell mini` + `Clash Mi`), sin desinstalar ni perder datos.
-          - **Galaxy Watch (solo esta vez desde 1.6.2):** desinstala `1.6.2` en el reloj e instala `Galaxios.apk` `1.6.3` (porque `1.6.2` usó una llave temporal). Desde `1.6.3` en adelante las actualizaciones serán directas.
+          - **Galaxy Watch 8:** actualiza directamente desde **Galaxios › Ajustes › Actualización** (sin desinstalar, gracias a la llave persistente desde `v1.6.3`).
+          - **iPhone 17:** instala `Galaxios.ipa` encima con `siboot` (en `a-Shell mini` + `Clash Mi`) desde el enlace directo o tu fuente `apps.json`, sin perder datos.
 
           *Basado en `sherifrahim/galaxios`. Uso personal y de bienestar únicamente; el ECG no es un dispositivo médico.*
           EOF

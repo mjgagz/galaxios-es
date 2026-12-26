@@ -18,6 +18,7 @@ import androidx.health.services.client.data.UserActivityInfo
 import androidx.health.services.client.data.UserActivityState
 import com.watchbridge.complication.Complications
 import com.watchbridge.tile.ActivityTileService
+import com.watchbridge.tile.SleepTileService
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -124,6 +125,7 @@ class PassiveHealthService : PassiveListenerService() {
         if (now - glancesAt < GLANCES_EVERY_MS) return
         glancesAt = now
         ActivityTileService.requestUpdate(this)
+        SleepTileService.requestUpdate(this)
         Complications.updateHealth(this)
     }
 
