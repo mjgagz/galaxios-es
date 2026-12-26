@@ -112,7 +112,6 @@ class PassiveHealthService : PassiveListenerService() {
 
     companion object {
         private const val TAG = "PassiveHealthService"
-        private const val KEY_ASLEEP_SINCE = "asleep_since"
         private const val MIN_SLEEP_S = 10 * 60L
 
         /** Drawing the tile and the watch face anew costs battery. */
@@ -163,17 +162,18 @@ class PassiveHealthService : PassiveListenerService() {
         if (!HealthRecorder.isEnabled(this)) return
         val prefs = getSharedPreferences(HealthStore.PREFS_NAME, MODE_PRIVATE)
         val changed = info.stateChangeTime.epochSecond
-        val asleepSince = prefs.getLong(KEY_ASLEEP_SINCE, 0)
+        val asleepSince = prefs.getLong(HealthStore.KEY_ASLEEP_SINCE, 0)
         Log.i(TAG, "Activity state ${info.userActivityState}")
 
         if (info.userActivityState == UserActivityState.USER_ACTIVITY_ASLEEP) {
-            if (asleepSince == 0L) prefs.edit().putLong(KEY_ASLEEP_SINCE, changed).apply()
+            if (asleepSince == 0L) prefs.edit().putLong(HealthStore.KEY_ASLEEP_SINCE, changed).apply()
         } else if (asleepSince != 0L) {
-            prefs.edit().remove(KEY_ASLEEP_SINCE).apply()
+            prefs.edit().remove(HealthStore.KEY_ASLEEP_SINCE).apply()
             if (changed - asleepSince in MIN_SLEEP_S..HealthProtocol.MAX_DURATION_S) {
                 HealthStore.get(this).add(
                     listOf(HealthRecord(HealthType.SLEEP, asleepSince, changed, 1.0))
                 )
+                refreshGlances()
             }
         }
     }

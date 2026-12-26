@@ -6,22 +6,22 @@ on:
       tag:
         description: Release tag
         required: true
-        default: v1.6.2
+        default: v1.6.3
         type: string
       version_name:
         description: Android versionName
         required: true
-        default: 1.6.2
+        default: 1.6.3
         type: string
       version_code:
         description: Android versionCode
         required: true
-        default: "10602"
+        default: "10603"
         type: string
       ios_run_id:
         description: GitHub Actions run ID carrying Galaxios-ipa artifact
         required: true
-        default: "51897393536"
+        default: ""
         type: string
 
 permissions:
@@ -39,26 +39,23 @@ jobs:
         env:
           VERSION_NAME: ${{ inputs.version_name }}
           VERSION_CODE: ${{ inputs.version_code }}
-          KEYSTORE_PASSWORD: galaxios-es-release
-          KEY_ALIAS: galaxios
-          KEY_PASSWORD: galaxios-es-release
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
+          if [ -z "${KEYSTORE_BASE64:-}" ] || [ -z "${KEYSTORE_PASSWORD:-}" ] || [ -z "${KEY_ALIAS:-}" ] || [ -z "${KEY_PASSWORD:-}" ]; then
+            echo "ERROR: Missing persistent Android signing secrets (ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD)." >&2
+            exit 1
+          fi
           export JAVA_HOME="${JAVA_HOME_21_X64:-${JAVA_HOME_17_X64:-$JAVA_HOME}}"
           export PATH="$JAVA_HOME/bin:$PATH"
           java -version
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
-          KEYSTORE_PATH="$RUNNER_TEMP/galaxios-es.keystore"
+          KEYSTORE_PATH="$RUNNER_TEMP/galaxios-es-release.jks"
           export KEYSTORE_PATH
-          keytool -genkeypair -v \
-            -keystore "$KEYSTORE_PATH" \
-            -alias "$KEY_ALIAS" \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -storepass "$KEYSTORE_PASSWORD" \
-            -keypass "$KEY_PASSWORD" \
-            -dname "CN=Galaxios ES, OU=Community, O=Galaxios, C=MX"
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_PATH"
           chmod +x ./gradlew
           ./gradlew testDebugUnitTest assembleRelease --console=plain
           APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
@@ -81,20 +78,19 @@ jobs:
         run: |
           set -euo pipefail
           cat <<'EOF' > "$RUNNER_TEMP/notes.md"
-          Adaptación completa al español (México / Latinoamérica) de Galaxios 1.6.2 para **Galaxy Watch (Wear OS)** e **iPhone (iOS)**.
+          Actualización en español (México / Latinoamérica) de Galaxios **1.6.3** para **Galaxy Watch (Wear OS)** e **iPhone (iOS)**.
 
           ### Novedades
-          - Traducción completa al español de la app del reloj (Wear OS), tarjetas (*tiles*), complicaciones, notificaciones y respuestas rápidas.
-          - Traducción completa al español de la app de iPhone, widgets, controles, atajos de Siri y exportación de PDF del ECG.
-          - Actualizaciones automáticas y catálogo de BariStore (`apps.json`) apuntando a `mjgagz/galaxios-es`.
-          - Flujo de compilación iOS actualizado para `macos-26-intel`.
+          - **Horarios de sueño (Inicio y Fin) en el reloj:** nueva tarjeta de **Sueño** en la pantalla **Salud** con duración, hora de inicio, hora de fin y siestas separadas, además del rango horario en la notificación de **Resumen matutino**.
+          - **Horarios de sueño en el iPhone:** la tarjeta de **Sueño** en **Resumen** muestra el rango horario de anoche; al abrir **Sueño** verás el detalle de **Inicio / Fin / Duración**, el historial nocturno en **Horarios de sueño** y los horarios al deslizar sobre la gráfica (`S`/`M`).
+          - **Firma persistente del APK:** a partir de esta versión, las futuras actualizaciones del reloj podrán instalarse directamente desde **Galaxios › Ajustes › Actualización** sin desinstalar la app.
 
-          ### Archivos
-          - `Galaxios.apk` — firmado y listo para instalar en el reloj sin PC (por ejemplo, con **AnExplorer** por Wi-Fi).
-          - `Galaxios.ipa` — listo para instalar en iPhone sin PC con **BariStore** (fuente: `https://raw.githubusercontent.com/mjgagz/galaxios-es/main/apps.json`).
+          ### Nota sobre la detección de sueño
+          Galaxios utiliza los registros automáticos de **Wear OS Health Services** cuando **Registrar salud** está activo (Samsung mantiene privada la base interna de Samsung Health y sus fases REM / profundo / ligero). Los horarios se agrupan fusionando despertares breves (≤ 2 h) y separando siestas más lejanas (> 2 h).
 
-          ### Nota sobre Apple Salud (HealthKit)
-          Con un Apple ID gratuito, las herramientas de sideloading pueden deshabilitar el acceso directo a Apple Salud (HealthKit). Los datos de salud y entrenamientos se siguen viendo completos dentro de Galaxios y pueden exportarse en CSV, GPX y PDF.
+          ### Actualización (sin PC)
+          - **iPhone:** instala `Galaxios.ipa` encima con `siboot` (en `a-Shell mini` + `Clash Mi`), sin desinstalar ni perder datos.
+          - **Galaxy Watch (solo esta vez desde 1.6.2):** desinstala `1.6.2` en el reloj e instala `Galaxios.apk` `1.6.3` (porque `1.6.2` usó una llave temporal). Desde `1.6.3` en adelante las actualizaciones serán directas.
 
           *Basado en `sherifrahim/galaxios`. Uso personal y de bienestar únicamente; el ECG no es un dispositivo médico.*
           EOF

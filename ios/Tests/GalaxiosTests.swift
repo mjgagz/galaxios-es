@@ -165,6 +165,52 @@ final class HealthArchiveTests: XCTestCase {
         XCTAssertEqual(hours.map(\.low), [60])
         XCTAssertEqual(hours.map(\.high), [90])
     }
+
+    func testSleepSessionsScheduleAndNaps() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let midnight = calendar.startOfDay(for: now)
+        let midnightOffset = midnight.timeIntervalSince(now)
+        var archive = HealthArchive(file: nil)
+        let records = [
+            // Night split by a 30-min awakening (23:00–02:00 and 02:30–06:30)
+            record(1, .sleep, at: midnightOffset - 3600, duration: 3 * 3600, value: 1),
+            record(2, .sleep, at: midnightOffset + 2 * 3600 + 1800, duration: 4 * 3600, value: 1),
+            // Separate afternoon nap (> 2h gap: 14:00–14:45)
+            record(3, .sleep, at: midnightOffset + 14 * 3600, duration: 45 * 60, value: 1),
+            // Evening sleep ending at 19:00 yesterday (19:00 + 6h = 01:00 today -> today's sleep day)
+            record(4, .sleep, at: midnightOffset - 5 * 3600 - 1800, duration: 1800, value: 1)
+        ]
+        XCTAssertTrue(archive.add(records, upTo: 4, now: now))
+
+        // 19:00 end is 4h before 23:00 start -> separate session from night; nap at 14:00 -> separate session
+        let sessions = archive.sleepSessions(days: 7, now: now, calendar: calendar)
+        XCTAssertEqual(sessions.count, 3)
+        // Newest end first: nap (14:45), main night (06:30), evening (19:00 yesterday)
+        XCTAssertEqual(sessions[0].asleepSeconds, 45 * 60)
+        XCTAssertEqual(sessions[0].durationText, "45 min")
+        XCTAssertEqual(sessions[1].start, midnight.addingTimeInterval(-3600))
+        XCTAssertEqual(sessions[1].end, midnight.addingTimeInterval(6 * 3600 + 1800))
+        XCTAssertEqual(sessions[1].asleepSeconds, 7 * 3600)
+        XCTAssertEqual(sessions[1].segments, 2)
+        XCTAssertEqual(sessions[1].durationText, "7 h")
+        XCTAssertEqual(sessions[2].end, midnight.addingTimeInterval(-5 * 3600))
+
+        // Primary session picks the main 7h night
+        let lastNight = try XCTUnwrap(archive.lastNightSleep(now: now, calendar: calendar))
+        XCTAssertEqual(lastNight, sessions[1])
+        XCTAssertEqual(archive.sleepSession(on: now, calendar: calendar), sessions[1])
+
+        // Check combined hours + minutes formatting
+        let mixed = SleepSession(
+            day: midnight,
+            start: midnight.addingTimeInterval(-2700),
+            end: midnight.addingTimeInterval(6 * 3600 + 2700),
+            asleepSeconds: 7 * 3600 + 30 * 60,
+            segments: 1
+        )
+        XCTAssertEqual(mixed.durationText, "7 h 30 min")
+    }
 }
 
 @MainActor

@@ -204,10 +204,13 @@ private struct MetricCard: View {
     }
 
     private var caption: String {
+        if metric == .sleep {
+            if let session = link.archive.lastNightSleep() { return session.timeRange }
+            return link.archive.latest(.sleep) == nil ? "Sin datos aún" : "Sin registro anoche"
+        }
         guard let latest = link.archive.latest(metric) else { return "Sin datos aún" }
         return switch metric {
         case .heartRate: latest.startDate.formatted(.relative(presentation: .named))
-        case .sleep: "Anoche"
         default: "Hoy"
         }
     }
@@ -251,6 +254,7 @@ private struct ValueCard: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
+                .minimumScaleFactor(0.75)
         }
         .frame(minHeight: 92)
         .card()
