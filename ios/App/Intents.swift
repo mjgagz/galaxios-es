@@ -14,21 +14,42 @@ struct SetWatchDoNotDisturbIntent: AppIntent {
     }
 }
 
-/// Settings > Focus > a Focus > Add Filter: the watch goes quiet with the iPhone.
+/// Settings > Focus > a Focus > Add Filter: the watch goes quiet or enters night mode with the iPhone.
 struct WatchFocusFilter: SetFocusFilterIntent {
     static let title: LocalizedStringResource = "Galaxy Watch"
-    static let description = IntentDescription("Activa No molestar en tu reloj durante este modo de concentración.")
+    static let description = IntentDescription("Activa No molestar o Modo noche en tu reloj durante este modo de concentración.")
 
     /// Off by default: iOS runs the filter with the defaults when the Focus ends.
     @Parameter(title: "No molestar en el reloj", default: false) var isQuiet: Bool
+    @Parameter(title: "Modo noche (apagar pantalla siempre activa y bajar brillo)", default: false) var nightDisplay: Bool
 
     var displayRepresentation: DisplayRepresentation {
-        DisplayRepresentation(title: "No molestar en el reloj", subtitle: isQuiet ? "Activado" : "Desactivado")
+        let subtitle: LocalizedStringResource = switch (isQuiet, nightDisplay) {
+        case (true, true): "No molestar + Modo noche"
+        case (true, false): "No molestar activado"
+        case (false, true): "Modo noche activado"
+        case (false, false): "Desactivado"
+        }
+        return DisplayRepresentation(title: "Galaxy Watch", subtitle: subtitle)
     }
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        WatchActions.setDoNotDisturb?(isQuiet)
+        WatchActions.setFocus?(isQuiet || nightDisplay, isQuiet, nightDisplay)
+        return .result()
+    }
+}
+
+struct SetWatchNightModeIntent: AppIntent {
+    static let title: LocalizedStringResource = "Modo noche en el reloj"
+    static let description = IntentDescription("Activa o desactiva No molestar y atenuación de pantalla en tu Galaxy Watch.")
+    static var parameterSummary: some ParameterSummary { Summary("Activar Modo noche en el reloj: \(\.$isOn)") }
+
+    @Parameter(title: "Activado", default: true) var isOn: Bool
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        WatchActions.setFocus?(isOn, isOn, isOn)
         return .result()
     }
 }

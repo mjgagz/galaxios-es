@@ -25,6 +25,7 @@ final class Companion: ObservableObject {
     /// Nil until the watch has said so.
     @Published private(set) var watchDoNotDisturb: Bool?
     @Published private(set) var canSetDoNotDisturb = false
+    @Published private(set) var watchNightMode = false
     /// The watch's display and sound settings, as far as Galaxios may change them.
     @Published private(set) var watchDisplay = WatchDisplay()
     /// Galaxios Health is on the watch.
@@ -76,6 +77,7 @@ final class Companion: ObservableObject {
     private var toldCharging: Bool?
     /// Asked for while the watch was away: told to it when it's back.
     private var waitingDoNotDisturb: Bool?
+    private var waitingFocus: (Bool, Bool, Bool)?
     private var wantsCamera = false
     private var watchRinging: Task<Void, Never>?
     private var wokenAt = Date.distantPast
@@ -118,6 +120,7 @@ final class Companion: ObservableObject {
             .sink { [weak self] _ in self?.tellBattery() }.store(in: &subscriptions)
         WatchActions.findWatch = { [weak self] on in await self?.findWatchWhenNear(on) ?? false }
         WatchActions.setDoNotDisturb = { [weak self] on in self?.setDoNotDisturb(on) }
+        WatchActions.setFocus = { [weak self] on, dnd, dim in self?.setFocus(on: on, dnd: dnd, dim: dim) }
         WatchActions.setAlarm = { [weak self] hour, minute, label in
             self?.link.send(Message.json("alarm", ["h": hour, "m": minute, "label": label])) ?? false
         }
@@ -152,6 +155,7 @@ final class Companion: ObservableObject {
         link.send(faith.message ?? Message.json("forget", ["what": "verse"]))
         link.send(shortcuts.message)
         if let on = waitingDoNotDisturb { setDoNotDisturb(on) }
+        if let pending = waitingFocus { setFocus(on: pending.0, dnd: pending.1, dim: pending.2) }
         Task {
             await agenda.refresh()
             weather.refresh(olderThan: 1800)
@@ -270,6 +274,7 @@ final class Companion: ObservableObject {
         case "state":
             watchDoNotDisturb = json["dnd"] as? Bool
             canSetDoNotDisturb = json["dndAllowed"] as? Bool ?? false
+            watchNightMode = json["nightMode"] as? Bool ?? watchNightMode
             if let values = json["disp"] as? [String: Any] { watchDisplay = WatchDisplay(values) }
             hasHealthApp = json["healthApp"] as? Bool ?? hasHealthApp
             night = NightSettings(json["night"] as? [String: Any]) ?? night
@@ -434,6 +439,20 @@ final class Companion: ObservableObject {
         } else {
             waitingDoNotDisturb = on
         }
+    }
+
+    func setFocus(on: Bool, dnd: Bool, dim: Bool) {
+        if link.send(Message.json("focus", ["on": on, "dnd": dnd, "dim": dim])) {
+            waitingFocus = nil
+            watchNightMode = on && (dnd || dim)
+            if dnd { watchDoNotDisturb = on }
+        } else {
+            waitingFocus = (on, dnd, dim)
+        }
+    }
+
+    func setNightMode(_ on: Bool) {
+        setFocus(on: on, dnd: on, dim: on)
     }
 
     func setWeather(_ on: Bool) {

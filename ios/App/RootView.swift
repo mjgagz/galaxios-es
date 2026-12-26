@@ -72,6 +72,9 @@ struct ControlsView: View {
                         IconLabel("No molestar en el reloj", symbol: "moon.fill", color: .indigo)
                     }
                     .disabled(!companion.canSetDoNotDisturb)
+                    Toggle(isOn: Binding(get: { companion.watchNightMode }, set: { companion.setNightMode($0) })) {
+                        IconLabel("Modo noche en el reloj", symbol: "bed.double.fill", color: .indigo)
+                    }
                     Button { companion.showsCamera = true } label: {
                         IconLabel("Cámara para el reloj", symbol: "camera.fill", color: .gray)
                     }
@@ -197,7 +200,7 @@ struct ControlsView: View {
         if !companion.canSetDoNotDisturb {
             return "Para usar No molestar, permite el acceso de No molestar a Galaxios en el reloj."
         }
-        return "Para silenciar el reloj junto con tu iPhone, agrega el filtro Galaxy Watch a un Enfoque en Configuración."
+        return "Para silenciar o atenuar el reloj junto con tu iPhone, agrega el filtro Galaxy Watch a un Enfoque en Configuración (No molestar y/o Modo noche)."
     }
 }
 

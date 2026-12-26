@@ -312,6 +312,7 @@ object PhoneLink {
         send("state") {
             put("dnd", quiet)
             put("dndAllowed", allowed)
+            put("nightMode", NightMode.isActive(app))
             WatchSettings.fill(app, this)
             HealthSensors.fill(app, this)
             WatchAlarms.fill(app, this)
@@ -486,6 +487,10 @@ object PhoneLink {
             "battery" -> WatchBridgeService.connectionManager?.setPhoneCharging(json.getBoolean("charging"))
             "dnd" -> {
                 DoNotDisturb.set(app, json.getBoolean("on"))
+                sendState()
+            }
+            "focus" -> {
+                NightMode.apply(app, json.optBoolean("on"), json.optBoolean("dnd", true), json.optBoolean("dim", false))
                 sendState()
             }
             // A display or sound setting changed on the iPhone
