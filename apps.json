@@ -35,6 +35,15 @@
       },
       "versions": [
         {
+          "version": "1.6.3",
+          "buildVersion": "1",
+          "date": "2026-12-26",
+          "localizedDescription": "**Novedades (Español)**\n\n- **Horarios de sueño (Inicio y Fin) en el reloj:** nueva tarjeta de **Sueño** en **Salud** con duración, hora de inicio, hora de fin y siestas separadas, además del rango horario en el **Resumen matutino**.\n- **Horarios de sueño en el iPhone:** la tarjeta de **Sueño** en **Resumen** muestra el rango horario de anoche; al abrir **Sueño** verás el detalle de **Inicio / Fin / Duración**, el historial **Horarios de sueño** y el horario al deslizar en la gráfica (`S`/`M`).\n- **Firma persistente del APK:** a partir de esta versión, las futuras actualizaciones del reloj podrán instalarse desde **Galaxios › Ajustes › Actualización** sin desinstalar.\n\n**Nota sobre la detección de sueño**\n\nGalaxios usa los registros automáticos de Wear OS Health Services con **Registrar salud** activo (no lee la base privada ni las fases de Samsung Health).\n\n**Actualización**\n\nEn el iPhone: instala `Galaxios.ipa` encima con `siboot` (sin perder datos). En el reloj (solo esta vez desde 1.6.2): desinstala `1.6.2` e instala `Galaxios.apk` `1.6.3`.",
+          "downloadURL": "https://github.com/mjgagz/galaxios-es/releases/download/v1.6.3/Galaxios.ipa",
+          "size": 1704328,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "1.6.2",
           "buildVersion": "1",
           "date": "2026-12-26",
