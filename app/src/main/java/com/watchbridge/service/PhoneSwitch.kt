@@ -49,7 +49,7 @@ class UseAndroidActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         PhoneSwitch.use(this, PhoneSwitch.Phone.ANDROID)
-        Toast.makeText(this, "Using Android", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "Usando Android", Toast.LENGTH_SHORT).show()
         finish()
     }
 }

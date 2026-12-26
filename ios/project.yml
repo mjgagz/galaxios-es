@@ -6,7 +6,7 @@ options:
 
 settings:
   base:
-    MARKETING_VERSION: "1.6.1"
+    MARKETING_VERSION: "1.6.2"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1"
@@ -31,16 +31,16 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSRequiresIPhoneOS: true
-        NSBluetoothAlwaysUsageDescription: Connects to your Galaxy Watch to read its battery and health data.
-        NSHealthUpdateUsageDescription: Saves the steps, distance, floors, heart rate, sleep, workouts, blood oxygen, heart rate variability, body composition and breathing sessions from your watch.
-        NSHealthShareUsageDescription: Galaxios reads only your height, weight, sex and age, which the watch needs to measure body composition.
-        NSLocationWhenInUseUsageDescription: Gets the weather where you are for your watch, and prayer times if you turn them on. Only an approximate location is used.
-        NSCalendarsFullAccessUsageDescription: Shows your next events on your watch.
-        NSRemindersFullAccessUsageDescription: Shows your reminders on your watch, where you can complete them.
-        NSLocalNetworkUsageDescription: Sends songs you choose to your watch over the Wi-Fi.
-        NSCameraUsageDescription: Lets you see the camera on your watch and take photos and videos from there.
-        NSMicrophoneUsageDescription: Records the sound of videos you take from your watch.
-        NSPhotoLibraryAddUsageDescription: Saves the photos you take with your watch, and the ones it sends you.
+        NSBluetoothAlwaysUsageDescription: Se conecta a tu Galaxy Watch para leer su batería y datos de salud.
+        NSHealthUpdateUsageDescription: Guarda los pasos, distancia, pisos, ritmo cardíaco, sueño, entrenamientos, oxígeno en sangre, variabilidad cardíaca, composición corporal y sesiones de respiración de tu reloj.
+        NSHealthShareUsageDescription: Galaxios solo lee tu estatura, peso, sexo y edad, necesarios para medir la composición corporal en el reloj.
+        NSLocationWhenInUseUsageDescription: Obtiene el clima de tu zona para el reloj y los horarios de oración si los activas. Solo usa tu ubicación aproximada.
+        NSCalendarsFullAccessUsageDescription: Muestra tus próximos eventos en el reloj.
+        NSRemindersFullAccessUsageDescription: Muestra tus recordatorios en el reloj, donde puedes completarlos.
+        NSLocalNetworkUsageDescription: Envía la música que elijas a tu reloj por Wi-Fi.
+        NSCameraUsageDescription: Te permite ver la cámara en el reloj y tomar fotos o videos desde ahí.
+        NSMicrophoneUsageDescription: Graba el audio de los videos que tomas desde el reloj.
+        NSPhotoLibraryAddUsageDescription: Guarda las fotos que tomas con el reloj y las que te envía.
         UIBackgroundModes: [bluetooth-central, audio]
         UILaunchScreen: {}
         UIFileSharingEnabled: true

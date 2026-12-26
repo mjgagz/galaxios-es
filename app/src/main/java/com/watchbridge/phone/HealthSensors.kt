@@ -93,26 +93,26 @@ object HealthSensors {
         if (!isInstalled(context) || kind !in kinds) return false
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, "Measurements from the iPhone", NotificationManager.IMPORTANCE_HIGH)
+            NotificationChannel(CHANNEL, "Mediciones desde el iPhone", NotificationManager.IMPORTANCE_HIGH)
         )
         val open = PendingIntent.getActivity(
             context, kind.hashCode(), intent(kind, minutes), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         val title = when (kind) {
-            "heart" -> "Heart Rate"
-            "oxygen" -> "Blood Oxygen"
-            "skin" -> "Skin Temperature"
-            "hrv" -> "Stress and HRV"
+            "heart" -> "Ritmo cardíaco"
+            "oxygen" -> "Oxígeno en sangre"
+            "skin" -> "Temp. de la piel"
+            "hrv" -> "Estrés y VFC"
             "ecg" -> "ECG"
-            "breathe" -> "Breathe"
-            else -> "Body Composition"
+            "breathe" -> "Respirar"
+            else -> "Composición corporal"
         }
         manager.notify(
             NOTIFICATION_ID,
             NotificationCompat.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_health)
                 .setContentTitle(title)
-                .setContentText(if (kind == "breathe") "Your iPhone started a breathing session. Tap to start." else "Your iPhone asked for a measurement. Tap to start.")
+                .setContentText(if (kind == "breathe") "Tu iPhone inició una sesión de respiración. Toca para empezar." else "Tu iPhone pidió una medición. Toca para empezar.")
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setContentIntent(open)

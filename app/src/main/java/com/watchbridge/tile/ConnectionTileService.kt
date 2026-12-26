@@ -75,25 +75,25 @@ class ConnectionTileService : GlanceTile() {
 
     private fun currentStatus(): Status {
         if (PhoneSwitch.isAndroid(this)) return Status(
-            "Using Android", "Your iPhone is quiet", GRAY, "Use iPhone", ReconnectActivity::class.java
+            "Usando Android", "Tu iPhone está en silencio", GRAY, "Usar iPhone", ReconnectActivity::class.java
         )
         val state = WatchBridgeService.stateMachine?.state?.value
-            ?: return Status("Not Running", "Start it to connect", RED, "Start", ReconnectActivity::class.java)
+            ?: return Status("Detenido", "Inícialo para conectar", RED, "Iniciar", ReconnectActivity::class.java)
         return when (state) {
-            State.READY -> Status("Connected", "iPhone", GREEN, "Use Android", UseAndroidActivity::class.java)
+            State.READY -> Status("Conectado", "iPhone", GREEN, "Usar Android", UseAndroidActivity::class.java)
             State.NOT_SHARING ->
-                Status("No Notifications", "Turn on sharing on iPhone", ORANGE, "Open", MainActivity::class.java)
+                Status("Sin avisos", "Activa compartir en iPhone", ORANGE, "Abrir", MainActivity::class.java)
             State.CONNECTING, State.CONNECTED, State.RECONNECTING ->
-                Status("Connecting…", "To your iPhone", BLUE, "Open", MainActivity::class.java)
+                Status("Conectando…", "A tu iPhone", BLUE, "Abrir", MainActivity::class.java)
             State.WAITING_TO_RECONNECT ->
-                Status("Disconnected", "Trying again soon", ORANGE, "Reconnect", ReconnectActivity::class.java)
-            State.BLUETOOTH_OFF -> Status("Bluetooth Off", "Turn it on", RED, "Open", MainActivity::class.java)
+                Status("Desconectado", "Reintentando pronto", ORANGE, "Reconectar", ReconnectActivity::class.java)
+            State.BLUETOOTH_OFF -> Status("Bluetooth no", "Enciéndelo", RED, "Abrir", MainActivity::class.java)
             State.WAITING_FOR_PHONE ->
-                Status("Out of Reach", "Connects when near", ORANGE, "Reconnect", ReconnectActivity::class.java)
-            State.ADVERTISING -> Status("Pairing…", "Tap Galaxios on iPhone", BLUE, "Open", MainActivity::class.java)
+                Status("Fuera alcance", "Conecta al acercarse", ORANGE, "Reconectar", ReconnectActivity::class.java)
+            State.ADVERTISING -> Status("Vinculando…", "Toca Galaxios en iPhone", BLUE, "Abrir", MainActivity::class.java)
             State.IDLE, State.DISCONNECTED ->
-                Status("Disconnected", "No notifications", RED, "Reconnect", ReconnectActivity::class.java)
-            State.FAILED -> Status("Not Paired", "Pair your iPhone", RED, "Open", MainActivity::class.java)
+                Status("Desconectado", "Sin notificaciones", RED, "Reconectar", ReconnectActivity::class.java)
+            State.FAILED -> Status("Sin vincular", "Vincula tu iPhone", RED, "Abrir", MainActivity::class.java)
         }
     }
 }

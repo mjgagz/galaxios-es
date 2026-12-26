@@ -57,20 +57,20 @@ object AncsConstants {
     const val CATEGORY_ACTIVE_CALL: Byte = 12 // Undocumented, iOS 13+
 
     fun categoryName(id: Byte): String = when (id) {
-        CATEGORY_OTHER -> "Other"
-        CATEGORY_INCOMING_CALL -> "Incoming Call"
-        CATEGORY_MISSED_CALL -> "Missed Call"
-        CATEGORY_VOICEMAIL -> "Voicemail"
+        CATEGORY_OTHER -> "Otro"
+        CATEGORY_INCOMING_CALL -> "Llamada entrante"
+        CATEGORY_MISSED_CALL -> "Llamada perdida"
+        CATEGORY_VOICEMAIL -> "Buzón de voz"
         CATEGORY_SOCIAL -> "Social"
-        CATEGORY_SCHEDULE -> "Schedule"
-        CATEGORY_EMAIL -> "Email"
-        CATEGORY_NEWS -> "News"
-        CATEGORY_HEALTH_AND_FITNESS -> "Health & Fitness"
-        CATEGORY_BUSINESS_AND_FINANCE -> "Business & Finance"
-        CATEGORY_LOCATION -> "Location"
-        CATEGORY_ENTERTAINMENT -> "Entertainment"
-        CATEGORY_ACTIVE_CALL -> "Active Call"
-        else -> "Unknown($id)"
+        CATEGORY_SCHEDULE -> "Agenda"
+        CATEGORY_EMAIL -> "Correo"
+        CATEGORY_NEWS -> "Noticias"
+        CATEGORY_HEALTH_AND_FITNESS -> "Salud y deporte"
+        CATEGORY_BUSINESS_AND_FINANCE -> "Negocios y finanzas"
+        CATEGORY_LOCATION -> "Ubicación"
+        CATEGORY_ENTERTAINMENT -> "Entretenimiento"
+        CATEGORY_ACTIVE_CALL -> "Llamada activa"
+        else -> "Desconocido($id)"
     }
 
     // --- CommandID (Control Point byte 0) ---

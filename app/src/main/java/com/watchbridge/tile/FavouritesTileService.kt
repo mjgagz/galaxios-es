@@ -39,11 +39,11 @@ class FavouritesTileService : GlanceTile() {
 
     override fun content(device: DeviceParameters, tapped: String): LayoutElement {
         val people = favourites(Phonebook.get(this).calls.value)
-        val title = text("Favourites", 14f, GREEN, bold = true)
+        val title = text("Favoritos", 14f, GREEN, bold = true)
         if (people.isEmpty()) return column(
             title, space(6f),
-            text("Open Phone in Galaxios once to see the people you call most.", 13f, GRAY, lines = 3),
-            space(8f), capsule("Open Galaxios", dark(GREEN), open(MainActivity::class.java))
+            text("Abre Teléfono en Galaxios una vez para ver a quién llamas más.", 13f, GRAY, lines = 3),
+            space(8f), capsule("Abrir Galaxios", dark(GREEN), open(MainActivity::class.java))
         )
         val size = device.screenWidthDp * 0.27f
         fun person(call: Phonebook.Call): LayoutElement {
@@ -52,7 +52,7 @@ class FavouritesTileService : GlanceTile() {
                 circle(
                     text(initials(name), 20f, GREEN, bold = true), size, dark(GREEN),
                     open(CallActivity::class.java, "call_${call.number}", CallActivity.EXTRA_NUMBER to ActionBuilders.stringExtra(call.number)),
-                    "Call $name"
+                    "Llamar a $name"
                 ),
                 space(2f), text(name.substringBefore(' '), 11f, GRAY)
             )

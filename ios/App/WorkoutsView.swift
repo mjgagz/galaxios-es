@@ -14,7 +14,7 @@ private struct WorkoutFeed: View {
     @State private var sport: SportGroup = .all
 
     private enum SportGroup: String, CaseIterable, Identifiable {
-        case all = "All", runs = "Runs", rides = "Rides", walks = "Walks", gym = "Gym"
+        case all = "Todos", runs = "Correr", rides = "Bici", walks = "Caminar", gym = "Gimnasio"
         var id: Self { self }
 
         func contains(_ sport: Sport) -> Bool {
@@ -34,28 +34,28 @@ private struct WorkoutFeed: View {
             ScrollView {
                 if library.workouts.isEmpty {
                     ContentUnavailableView(
-                        "No Workouts Yet", systemImage: "figure.run",
-                        description: Text("Start one with the Workout app on your watch. It shows up here with its map when you finish.")
+                        "Aún sin entrenamientos", systemImage: "figure.run",
+                        description: Text("Inicia uno en la app Entreno de tu reloj. Aparecerá aquí con su mapa al terminar.")
                     )
                     .padding(.top, 80)
                 } else {
                     LazyVStack(alignment: .leading, spacing: 16) {
-                        Picker("Sport", selection: $sport) {
+                        Picker("Deporte", selection: $sport) {
                             ForEach(SportGroup.allCases) { Text($0.rawValue).tag($0) }
                         }
                         .pickerStyle(.segmented)
                         WeeklyCard(workouts: shown)
                         HStack(spacing: 12) {
                             NavigationLink { RecordsView(library: library) } label: {
-                                ShortcutCard(title: "Records", symbol: "trophy.fill", color: .yellow)
+                                ShortcutCard(title: "Récords", symbol: "trophy.fill", color: .yellow)
                             }
                             NavigationLink { HeatmapView(workouts: library.workouts) } label: {
-                                ShortcutCard(title: "All Routes", symbol: "map.fill", color: .green)
+                                ShortcutCard(title: "Rutas", symbol: "map.fill", color: .green)
                             }
                         }
                         .buttonStyle(.plain)
                         if shown.isEmpty {
-                            Text("No workouts of this kind yet").foregroundStyle(.secondary)
+                            Text("Sin entrenamientos de este tipo aún").foregroundStyle(.secondary)
                                 .frame(maxWidth: .infinity).padding(.top, 24)
                         }
                         ForEach(shown) { workout in
@@ -70,7 +70,7 @@ private struct WorkoutFeed: View {
                 }
             }
             .background(Color(.systemGroupedBackground))
-            .navigationTitle("Workouts")
+            .navigationTitle("Entrenos")
         }
     }
 }
@@ -106,20 +106,20 @@ private struct WeeklyCard: View {
                 Spacer()
                 let streak = Training.streak(workouts)
                 if streak > 1 {
-                    Label("\(streak) weeks", systemImage: "flame.fill")
+                    Label("\(streak) semanas", systemImage: "flame.fill")
                         .font(.subheadline.weight(.semibold)).foregroundStyle(.orange)
                 }
             }
             HStack(spacing: 24) {
-                Stat("Distance", units.distance(shown.distance, digits: 1), units.name)
-                Stat("Time", shown.active.hoursAndMinutes)
-                Stat("Workouts", "\(shown.count)")
+                Stat("Distancia", units.distance(shown.distance, digits: 1), units.name)
+                Stat("Tiempo", shown.active.hoursAndMinutes)
+                Stat("Entrenos", "\(shown.count)")
             }
             Chart(weeks) { week in
                 BarMark(
-                    x: .value("Week", week.start, unit: .weekOfYear),
+                    x: .value("Semana", week.start, unit: .weekOfYear),
                     y: .value(
-                        usesTime ? "Hours" : "Distance",
+                        usesTime ? "Horas" : "Distancia",
                         usesTime ? Double(week.active) / 3600 : week.distance / units.metres
                     ),
                     width: .ratio(0.62)
@@ -141,7 +141,7 @@ private struct WeeklyCard: View {
                 }
             }
             .frame(height: 120)
-            .accessibilityLabel("Training of the last twelve weeks")
+            .accessibilityLabel("Entrenamiento de las últimas doce semanas")
         }
         .card()
     }
@@ -152,8 +152,8 @@ private struct WeeklyCard: View {
     }
 
     private func title(_ week: TrainingWeek) -> String {
-        if Calendar.current.isDate(week.start, equalTo: .now, toGranularity: .weekOfYear) { return "This Week" }
-        return "Week of \(week.start.formatted(.dateTime.day().month()))"
+        if Calendar.current.isDate(week.start, equalTo: .now, toGranularity: .weekOfYear) { return "Esta semana" }
+        return "Semana del \(week.start.formatted(.dateTime.day().month()))"
     }
 }
 
@@ -206,15 +206,15 @@ private struct WorkoutCard: View {
             }
             HStack(spacing: 24) {
                 if workout.distance > 50 {
-                    Stat("Distance", units.distance(workout.distance), units.name)
+                    Stat("Distancia", units.distance(workout.distance), units.name)
                     Stat(
-                        workout.sport.showsSpeed ? "Speed" : "Pace",
+                        workout.sport.showsSpeed ? "Velocidad" : "Ritmo",
                         units.rate(workout.speed, workout.sport), units.rateUnit(workout.sport)
                     )
                 }
-                Stat("Time", workout.active.clock)
+                Stat("Tiempo", workout.active.clock)
                 if workout.distance <= 50, let rate = workout.averageHeartRate {
-                    Stat("Avg Heart Rate", "\(rate)", "BPM")
+                    Stat("Pulso medio", "\(rate)", "BPM")
                 }
             }
             if workout.hasRoute {
@@ -247,7 +247,7 @@ private struct RoutePicture: View {
                 image = await RouteMap.picture(of: workout, size: space.size, scale: 3, dark: colorScheme == .dark)
             }
         }
-        .accessibilityLabel("Map of the route")
+        .accessibilityLabel("Mapa de la ruta")
     }
 }
 
@@ -262,16 +262,16 @@ struct RecordsView: View {
     var body: some View {
         List {
             Section {
-                Picker("Sport", selection: $isRunning) {
-                    Text("Running").tag(true)
-                    Text("Cycling").tag(false)
+                Picker("Deporte", selection: $isRunning) {
+                    Text("Correr").tag(true)
+                    Text("Ciclismo").tag(false)
                 }
                 .pickerStyle(.segmented)
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
             }
             if let records, records.isEmpty {
-                Text("Your best times and longest distances show up here.").foregroundStyle(.secondary)
+                Text("Tus mejores tiempos y distancias más largas aparecerán aquí.").foregroundStyle(.secondary)
             }
             ForEach(records ?? []) { record in
                 if let workout = library.workouts.first(where: { $0.id == record.workout }) {
@@ -279,7 +279,7 @@ struct RecordsView: View {
                 }
             }
         }
-        .navigationTitle("Records")
+        .navigationTitle("Récords")
         .task(id: "\(isRunning) \(library.workouts.count)") {
             let workouts = library.workouts, running = isRunning
             records = await Task.detached { Training.records(workouts, running: running) }.value
@@ -317,9 +317,9 @@ struct HeatmapView: View {
         }
         .mapStyle(.standard(elevation: .flat, emphasis: .muted, pointsOfInterest: .excludingAll))
         .overlay {
-            if routed.isEmpty { ContentUnavailableView("No Routes Yet", systemImage: "map") }
+            if routed.isEmpty { ContentUnavailableView("Aún sin rutas", systemImage: "map") }
         }
-        .navigationTitle("All Routes")
+        .navigationTitle("Todas las rutas")
         .navigationBarTitleDisplayMode(.inline)
     }
 

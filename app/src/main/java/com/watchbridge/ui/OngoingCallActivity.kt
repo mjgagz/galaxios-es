@@ -40,7 +40,7 @@ import kotlinx.coroutines.delay
 class OngoingCallActivity : ComponentActivity() {
 
     private var callUid: Int = -1
-    private var callerName by mutableStateOf("Active Call")
+    private var callerName by mutableStateOf("Llamada activa")
     private var startedAt by mutableLongStateOf(System.currentTimeMillis())
 
     /** Listens for as long as the screen exists: a call can end while the watch's screen is off. */
@@ -82,7 +82,7 @@ class OngoingCallActivity : ComponentActivity() {
 
     private fun readExtras(intent: Intent) {
         callUid = intent.getIntExtra("call_uid", -1)
-        callerName = intent.getStringExtra("caller_name") ?: "Active Call"
+        callerName = intent.getStringExtra("caller_name") ?: "Llamada activa"
         startedAt = intent.getLongExtra(CallNotificationHandler.EXTRA_STARTED_AT, 0L)
             .takeIf { it > 0 } ?: System.currentTimeMillis()
     }
@@ -125,7 +125,7 @@ private fun OngoingCallScreen(callerName: String, startedAt: Long, onHangUp: () 
                     style = NumberStyle.copy(fontSize = 17.sp), color = SystemColors.Green
                 )
             }
-            CircleButton(R.drawable.ic_call_decline, "Hang Up", SystemColors.Red, 60.dp, filled = true, onClick = onHangUp)
+            CircleButton(R.drawable.ic_call_decline, "Colgar", SystemColors.Red, 60.dp, filled = true, onClick = onHangUp)
         }
     }
 }

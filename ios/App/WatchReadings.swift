@@ -12,15 +12,15 @@ struct WatchReading: Identifiable, Codable, Equatable {
 
         var title: String {
             switch self {
-            case .heart: "Heart Rate"
-            case .oxygen: "Blood Oxygen"
-            case .skin: "Skin Temperature"
-            case .hrv: "Stress and HRV"
-            case .body: "Body Composition"
+            case .heart: "Ritmo cardíaco"
+            case .oxygen: "Oxígeno en sangre"
+            case .skin: "Temp. de la piel"
+            case .hrv: "Estrés y VFC"
+            case .body: "Composición corporal"
             case .ecg: "ECG"
-            case .breathe: "Breathe"
-            case .night: "Overnight"
-            case .sweat: "Sweat Loss"
+            case .breathe: "Respirar"
+            case .night: "Nocturno"
+            case .sweat: "Pérdida de sudor"
             }
         }
 
@@ -41,15 +41,15 @@ struct WatchReading: Identifiable, Codable, Equatable {
         /// What to do on the watch while it measures.
         var how: String {
             switch self {
-            case .heart: "Keep still until it finds your pulse, about 20 seconds."
-            case .oxygen: "Rest your arm on a table and keep still for 30 seconds."
-            case .skin: "Wear the watch snugly for a few seconds."
-            case .hrv: "Sit still and breathe normally. It measures for a minute once it finds your pulse."
-            case .body: "Touch the watch's two keys with your middle and ring fingers, arms away from your body."
-            case .ecg: "Rest your arm on a table and a fingertip of the other hand on the top key for 30 seconds."
-            case .breathe: "Breathe in as the circle grows, and out as it shrinks."
-            case .night: "Measured while you sleep."
-            case .sweat: "Estimated during runs the watch records."
+            case .heart: "Mantente quieto hasta que detecte tu pulso, unos 20 segundos."
+            case .oxygen: "Apoya el brazo en una mesa y mantente quieto 30 segundos."
+            case .skin: "Ajusta bien el reloj unos segundos."
+            case .hrv: "Siéntate quieto y respira normal. Mide durante un minuto al detectar el pulso."
+            case .body: "Toca los dos botones con los dedos medio y anular, brazos lejos del cuerpo."
+            case .ecg: "Apoya el brazo en una mesa y pon un dedo de la otra mano en el botón superior por 30 segundos."
+            case .breathe: "Inhala mientras crece el círculo y exhala cuando se encoge."
+            case .night: "Se mide mientras duermes."
+            case .sweat: "Estimado durante carreras registradas en el reloj."
             }
         }
     }
@@ -101,12 +101,12 @@ struct WatchReading: Identifiable, Codable, Equatable {
 
         var label: String {
             switch self {
-            case .sinus: "Regular Rhythm (Sinus Tendency)"
-            case .lowHr: "Low Heart Rate (<50 bpm)"
-            case .highHr: "High Heart Rate (>100 bpm)"
-            case .irregular: "Irregular Rhythm (Possible AFib)"
-            case .borderline: "Mostly Regular (Minor Variation)"
-            case .inconclusive: "Inconclusive (Noisy Signal)"
+            case .sinus: "Ritmo regular (tendencia sinusal)"
+            case .lowHr: "Frecuencia cardíaca baja (<50 lpm)"
+            case .highHr: "Frecuencia cardíaca alta (>100 lpm)"
+            case .irregular: "Ritmo irregular (posible FA)"
+            case .borderline: "Mayormente regular (variación menor)"
+            case .inconclusive: "No concluyente (señal con ruido)"
             }
         }
     }
@@ -119,7 +119,7 @@ struct WatchReading: Identifiable, Codable, Equatable {
     var ecgScreeningSummary: String? {
         guard let rhythm = ecgRhythm else { return nil }
         if let reg = value("regularity"), rhythm != .inconclusive {
-            return "\(rhythm.label) · Regularity \(Int(reg.rounded()))%"
+            return "\(rhythm.label) · Regularidad \(Int(reg.rounded()))%"
         }
         return rhythm.label
     }
@@ -128,7 +128,7 @@ struct WatchReading: Identifiable, Codable, Equatable {
     /// score stays inside Samsung Health.
     var stress: String? {
         guard let rmssd = value("rmssd") else { return nil }
-        return rmssd >= 40 ? "Low" : rmssd >= 20 ? "Medium" : "High"
+        return rmssd >= 40 ? "Bajo" : rmssd >= 20 ? "Medio" : "Alto"
     }
 
     /// For charts: the number the headline shows.
@@ -160,11 +160,11 @@ struct WatchReading: Identifiable, Codable, Equatable {
         case .heart: "\(Int(value("hr") ?? 0)) bpm"
         case .oxygen: "\(Int(value("spo2") ?? 0))%"
         case .skin: Self.celsius(value("temp") ?? 0)
-        case .hrv: "\(stress ?? "–") stress"
-        case .body: (value("fat") ?? 0).formatted(.number.precision(.fractionLength(1))) + "% body fat"
-        case .ecg: value("hr").map { "\(Int($0)) bpm" } ?? "Recorded"
+        case .hrv: "Estrés \(stress?.lowercased() ?? "–")"
+        case .body: (value("fat") ?? 0).formatted(.number.precision(.fractionLength(1))) + "% grasa corp."
+        case .ecg: value("hr").map { "\(Int($0)) bpm" } ?? "Registrado"
         case .breathe: "\(Int(value("minutes") ?? 1)) min"
-        case .night: value("sdnn").map { "HRV \(Int($0)) ms" } ?? value("temp").map(Self.celsius) ?? "–"
+        case .night: value("sdnn").map { "VFC \(Int($0)) ms" } ?? value("temp").map(Self.celsius) ?? "–"
         case .sweat: "\(Int(value("ml") ?? 0)) ml"
         }
     }
@@ -172,19 +172,19 @@ struct WatchReading: Identifiable, Codable, Equatable {
     var detail: String? {
         switch kind {
         case .oxygen: value("hr").map { "\(Int($0)) bpm" }
-        case .hrv: value("sdnn").map { "HRV \(Int($0)) ms" + (value("hr").map { ", \(Int($0)) bpm" } ?? "") }
+        case .hrv: value("sdnn").map { "VFC \(Int($0)) ms" + (value("hr").map { ", \(Int($0)) bpm" } ?? "") }
         case .body:
-            [value("muscle").map { "muscle " + Self.kilos($0) }, value("water").map { "water \(Int($0)) l" }]
+            [value("muscle").map { "músculo " + Self.kilos($0) }, value("water").map { "agua \(Int($0)) l" }]
                 .compactMap { $0 }.joined(separator: ", ").nilIfEmpty
-        case .ecg: ecgScreeningSummary ?? "30 seconds, one lead"
+        case .ecg: ecgScreeningSummary ?? "30 segundos, una derivación"
         case .breathe:
-            [value("hr").map { "\(Int($0)) bpm" }, stress.map { "\($0) stress after" }]
+            [value("hr").map { "\(Int($0)) bpm" }, stress.map { "estrés \($0.lowercased()) después" }]
                 .compactMap { $0 }.joined(separator: ", ").nilIfEmpty
         case .night:
-            [value("hr").map { "lowest \(Int($0)) bpm" }, value("sdnn") != nil ? value("temp").map { "wrist " + Self.celsius($0) } : nil,
+            [value("hr").map { "mín. \(Int($0)) bpm" }, value("sdnn") != nil ? value("temp").map { "muñeca " + Self.celsius($0) } : nil,
              value("hours").map { $0.formatted(.number.precision(.fractionLength(1))) + " h" }]
                 .compactMap { $0 }.joined(separator: ", ").nilIfEmpty
-        case .sweat: "during your run"
+        case .sweat: "durante tu carrera"
         default: nil
         }
     }

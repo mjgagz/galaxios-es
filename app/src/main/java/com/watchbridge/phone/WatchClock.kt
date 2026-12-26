@@ -149,14 +149,14 @@ object WatchClock {
         val text = buildString {
             append("iPhone ").append(show(context, phoneWall))
             phone.offsetMinutes?.let { append(" (").append(utc(it)).append(")") }
-            append(", watch ").append(show(context, watchWall))
+            append(", reloj ").append(show(context, watchWall))
             if (phone.offsetMinutes != null) append(" (").append(utc(watchOffset)).append(")")
             append(". ")
             append(
                 when {
-                    zoneWrong -> "Set the watch's time zone to match."
-                    networkTime -> "Network time is on now, so it sets itself on Wi-Fi."
-                    else -> "Set the watch's time, or connect it to Wi-Fi."
+                    zoneWrong -> "Ajusta la zona horaria del reloj para que coincida."
+                    networkTime -> "La hora de red está activa, así que se ajustará por Wi-Fi."
+                    else -> "Ajusta la hora del reloj o conéctalo a Wi-Fi."
                 }
             )
         }
@@ -166,7 +166,7 @@ object WatchClock {
         )
         val notification = NotificationCompat.Builder(context, WatchBridgeApp.CONNECTION_ALERTS_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_galaxios)
-            .setContentTitle(if (zoneWrong) "Wrong time zone" else "Watch time is off")
+            .setContentTitle(if (zoneWrong) "Zona horaria incorrecta" else "La hora del reloj no coincide")
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setContentIntent(open)

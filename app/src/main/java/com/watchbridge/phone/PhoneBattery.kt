@@ -15,11 +15,11 @@ data class PhoneBattery(val level: Int, val charging: Boolean? = null) {
     /** In a word, or null when there's nothing to add to the level. */
     val status get() = when {
         !isCharging -> null
-        level >= 100 -> "Charged"
-        else -> "Charging"
+        level >= 100 -> "Cargada"
+        else -> "Cargando"
     }
 
-    val description get() = "iPhone battery $level percent" + (status?.let { ", ${it.lowercase()}" } ?: "")
+    val description get() = "Batería del iPhone $level por ciento" + (status?.let { ", ${it.lowercase()}" } ?: "")
 
     /** iOS reported a new level. */
     fun at(level: Int) = PhoneBattery(

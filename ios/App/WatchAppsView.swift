@@ -57,28 +57,28 @@ struct WatchAppsView: View {
                 Section {
                     VStack(alignment: .leading, spacing: 6) {
                         ProgressView(value: Double(total - free), total: Double(total)).tint(.blue)
-                        Text("\(bytes(total - free)) of \(bytes(total)) used")
+                        Text("\(bytes(total - free)) de \(bytes(total)) usados")
                             .font(.footnote).foregroundStyle(.secondary)
                     }
                 } header: {
-                    Text("Storage")
+                    Text("Almacenamiento")
                 }
             }
             Section {
                 if apps.apps.isEmpty {
                     HStack {
-                        Text(apps.isLoading ? "Asking the watch…" : link.canTalk ? "No apps yet" : "The watch isn't connected")
+                        Text(apps.isLoading ? "Consultando al reloj…" : link.canTalk ? "Aún sin apps" : "El reloj no está conectado")
                             .foregroundStyle(.secondary)
                         if apps.isLoading { Spacer(); ProgressView() }
                     }
                 }
                 ForEach(shown) { app in
                     Menu {
-                        Button("Open on Watch", systemImage: "arrow.up.forward.app") {
+                        Button("Abrir en el reloj", systemImage: "arrow.up.forward.app") {
                             link.send(Message.json("openApp", ["p": app.id]))
                         }
                         if !app.isSystem {
-                            Button("Uninstall…", systemImage: "trash", role: .destructive) { removing = app }
+                            Button("Desinstalar…", systemImage: "trash", role: .destructive) { removing = app }
                         }
                     } label: {
                         row(app)
@@ -86,27 +86,27 @@ struct WatchAppsView: View {
                     .tint(.primary)
                 }
             } header: {
-                Text("\(shown.count) Apps")
+                Text("\(shown.count) apps")
             } footer: {
-                Text("Uninstalling asks on the watch first. Apps that came with the watch can't be removed.")
+                Text("Desinstalar pide confirmación en el reloj primero. Las apps del sistema no se pueden eliminar.")
             }
             Section {
-                Toggle("Show Apps That Came with the Watch", isOn: $showsSystem)
+                Toggle("Mostrar apps del sistema", isOn: $showsSystem)
             }
         }
-        .navigationTitle("Apps on Watch")
+        .navigationTitle("Apps en el reloj")
         .refreshable { apps.load(link) }
         .onAppear { apps.load(link) }
         .confirmationDialog(
-            "Uninstall \(removing?.name ?? "")?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
+            "¿Desinstalar \(removing?.name ?? "")?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
             titleVisibility: .visible
         ) {
-            Button("Uninstall", role: .destructive) {
+            Button("Desinstalar", role: .destructive) {
                 if let app = removing { link.send(Message.json("uninstall", ["p": app.id])) }
                 removing = nil
             }
         } message: {
-            Text("The watch asks you to confirm.")
+            Text("El reloj te pedirá confirmar.")
         }
     }
 
@@ -147,19 +147,19 @@ struct WatchAlarmsView: View {
     var body: some View {
         List {
             Section {
-                LabeledContent("Next Alarm") {
+                LabeledContent("Próxima alarma") {
                     if let next = companion.nextWatchAlarm, next > .now {
                         Text(next.formatted(date: Calendar.current.isDateInToday(next) || Calendar.current.isDateInTomorrow(next) ? .omitted : .abbreviated, time: .shortened)
-                             + (Calendar.current.isDateInTomorrow(next) ? ", tomorrow" : ""))
+                             + (Calendar.current.isDateInTomorrow(next) ? ", mañana" : ""))
                     } else {
-                        Text("None")
+                        Text("Ninguna")
                     }
                 }
-                Button("Show Alarms on Watch", systemImage: "alarm") { link.send(Message.json("alarms", [:])) }
+                Button("Ver alarmas en el reloj", systemImage: "alarm") { link.send(Message.json("alarms", [:])) }
             }
             Section {
-                DatePicker("Time", selection: $time, displayedComponents: .hourAndMinute)
-                TextField("Label", text: $label)
+                DatePicker("Hora", selection: $time, displayedComponents: .hourAndMinute)
+                TextField("Etiqueta", text: $label)
                 HStack {
                     ForEach(1...7, id: \.self) { day in
                         let symbol = Calendar.current.veryShortWeekdaySymbols[day - 1]
@@ -171,7 +171,7 @@ struct WatchAlarmsView: View {
                         .frame(maxWidth: .infinity)
                     }
                 }
-                Button(sent ? "Added" : "Add to Watch") {
+                Button(sent ? "Agregada" : "Agregar al reloj") {
                     let parts = Calendar.current.dateComponents([.hour, .minute], from: time)
                     sent = link.send(Message.json("alarm", [
                         "h": parts.hour ?? 7, "m": parts.minute ?? 0, "label": label, "days": days.sorted()
@@ -179,12 +179,12 @@ struct WatchAlarmsView: View {
                 }
                 .disabled(sent)
             } header: {
-                Text("New Alarm")
+                Text("Nueva alarma")
             } footer: {
-                Text("Leave the days off for a one-time alarm. To change or delete alarms, use the Alarm app on the watch.")
+                Text("No marques días para una alarma de una sola vez. Para cambiar o borrar alarmas, usa la app Alarma del reloj.")
             }
         }
-        .navigationTitle("Alarms on Watch")
+        .navigationTitle("Alarmas en el reloj")
         .disabled(!link.canTalk)
         .onChange(of: time) { sent = false }
         .onChange(of: label) { sent = false }

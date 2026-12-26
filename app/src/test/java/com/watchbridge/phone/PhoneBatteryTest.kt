@@ -35,9 +35,9 @@ class PhoneBatteryTest {
     fun words() {
         assertNull(PhoneBattery(60).status)
         assertNull(PhoneBattery(100, false).status)
-        assertEquals("Charging", PhoneBattery(60, true).status)
-        assertEquals("Charged", PhoneBattery(100, true).status)
-        assertEquals("iPhone battery 60 percent, charging", PhoneBattery(60, true).description)
-        assertEquals("iPhone battery 60 percent", PhoneBattery(60).description)
+        assertEquals("Cargando", PhoneBattery(60, true).status)
+        assertEquals("Cargada", PhoneBattery(100, true).status)
+        assertEquals("Batería del iPhone 60 por ciento, cargando", PhoneBattery(60, true).description)
+        assertEquals("Batería del iPhone 60 por ciento", PhoneBattery(60).description)
     }
 }

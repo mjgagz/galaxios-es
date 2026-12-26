@@ -105,8 +105,8 @@ class Phonebook private constructor(private val context: Context) {
         } catch (e: Exception) {
             Log.w(TAG, "Sync failed", e)
             _state.value = SyncState.Failed(
-                if (e is ObexSession.ObexException && e.isRefused) "Allow it on the iPhone: Settings > Bluetooth > ⓘ next to the watch > Sync Contacts"
-                else "Couldn't reach the iPhone"
+                if (e is ObexSession.ObexException && e.isRefused) "Permítelo en el iPhone: Configuración > Bluetooth > ⓘ junto al reloj > Sincronizar contactos"
+                else "No se pudo conectar al iPhone"
             )
             false
         }

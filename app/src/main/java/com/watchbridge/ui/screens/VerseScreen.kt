@@ -22,10 +22,10 @@ import com.watchbridge.ui.theme.SystemColors
 @Composable
 fun VerseScreen() {
     val verse by PhoneLink.verse.collectAsState()
-    WatchList("Today's Verse", SystemColors.Teal) {
+    WatchList("Verso de hoy", SystemColors.Teal) {
         val current = verse
         if (current == null) {
-            item { Footnote("Open Galaxios on the iPhone once to get today's verse.") }
+            item { Footnote("Abre Galaxios en el iPhone una vez para obtener el verso de hoy.") }
             return@WatchList
         }
         item {

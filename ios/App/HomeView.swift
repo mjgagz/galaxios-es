@@ -13,7 +13,7 @@ struct HomeView: View {
                     if link.link == .bluetoothOff || link.link == .notAllowed || link.watch == nil {
                         ConnectCard()
                     }
-                    Text("Today")
+                    Text("Hoy")
                         .font(.title2.bold())
                         .padding(.top, 8)
                     ActivityCard()
@@ -31,7 +31,7 @@ struct HomeView: View {
                 .padding(.bottom, 24)
             }
             .background(Color(.systemGroupedBackground))
-            .navigationTitle("Summary")
+            .navigationTitle("Resumen")
             .navigationDestination(for: Metric.self) { MetricView(metric: $0) }
             .refreshable { link.refresh() }
         }
@@ -82,14 +82,14 @@ private struct WatchCard: View {
     private var caption: String {
         guard let watch = link.watch else { return link.link.text }
         guard link.link == .connected else {
-            return "Last seen \(watch.updatedAt.formatted(.relative(presentation: .named)))"
+            return "Visto \(watch.updatedAt.formatted(.relative(presentation: .named)))"
         }
-        if link.isSyncing { return "Updating…" }
-        if watch.isCharging { return "Charging" }
+        if link.isSyncing { return "Actualizando…" }
+        if watch.isCharging { return "Cargando" }
         switch watch.isOnWrist {
-        case true?: return "On your wrist"
-        case false?: return "Not being worn"
-        case nil: return "Connected"
+        case true?: return "En tu muñeca"
+        case false?: return "Fuera de la muñeca"
+        case nil: return "Conectado"
         }
     }
 }
@@ -97,11 +97,11 @@ private struct WatchCard: View {
 extension WatchLink.Link {
     var text: String {
         switch self {
-        case .bluetoothOff: "Bluetooth is off"
-        case .notAllowed: "Bluetooth isn't allowed"
-        case .searching: "Looking for your watch…"
-        case .connecting: "Connecting…"
-        case .connected: "Connected"
+        case .bluetoothOff: "Bluetooth apagado"
+        case .notAllowed: "Bluetooth sin permiso"
+        case .searching: "Buscando tu reloj…"
+        case .connecting: "Conectando…"
+        case .connected: "Conectado"
         }
     }
 }
@@ -115,7 +115,7 @@ private struct ConnectCard: View {
             Text(title).font(.headline)
             Text(message).font(.subheadline).foregroundStyle(.secondary)
             if link.link == .notAllowed, let settings = URL(string: UIApplication.openSettingsURLString) {
-                Link("Open Settings", destination: settings)
+                Link("Abrir Configuración", destination: settings)
                     .font(.headline)
                     .padding(.top, 4)
             }
@@ -125,17 +125,17 @@ private struct ConnectCard: View {
 
     private var title: String {
         switch link.link {
-        case .bluetoothOff: "Turn On Bluetooth"
-        case .notAllowed: "Allow Bluetooth"
-        default: "Connect Your Watch"
+        case .bluetoothOff: "Enciende Bluetooth"
+        case .notAllowed: "Permitir Bluetooth"
+        default: "Conecta tu reloj"
         }
     }
 
     private var message: String {
         switch link.link {
-        case .bluetoothOff: "Galaxios uses Bluetooth to reach your watch."
-        case .notAllowed: "Galaxios needs Bluetooth to read your watch's battery and health data."
-        default: "Open Galaxios on your watch and pair it with this iPhone. It then shows up here by itself."
+        case .bluetoothOff: "Galaxios usa Bluetooth para comunicarse con tu reloj."
+        case .notAllowed: "Galaxios necesita Bluetooth para leer la batería y datos de salud del reloj."
+        default: "Abre Galaxios en tu reloj y vincúlalo con este iPhone. Aparecerá aquí automáticamente."
         }
     }
 }
@@ -204,11 +204,11 @@ private struct MetricCard: View {
     }
 
     private var caption: String {
-        guard let latest = link.archive.latest(metric) else { return "No data yet" }
+        guard let latest = link.archive.latest(metric) else { return "Sin datos aún" }
         return switch metric {
         case .heartRate: latest.startDate.formatted(.relative(presentation: .named))
-        case .sleep: "Last night"
-        default: "Today"
+        case .sleep: "Anoche"
+        default: "Hoy"
         }
     }
 }
@@ -219,8 +219,8 @@ private struct RestingCard: View {
     var body: some View {
         let rate = link.archive.restingHeartRate(days: 7)
         ValueCard(
-            title: "Resting Rate", symbol: "heart", color: .pink, value: rate.map(Metric.heartRate.text),
-            unit: "BPM", caption: rate == nil ? "Needs a day of data" : "Estimate, 7 days"
+            title: "En reposo", symbol: "heart", color: .pink, value: rate.map(Metric.heartRate.text),
+            unit: "BPM", caption: rate == nil ? "Requiere un día de datos" : "Estimación, 7 días"
         )
     }
 }
@@ -271,12 +271,12 @@ private struct HealthCard: View {
                 .frame(width: 40, height: 40)
                 .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
-                Text("Apple Health").font(.headline)
+                Text("Salud de Apple").font(.headline)
                 Text(message).font(.subheadline).foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
             if health.state != .unavailable {
-                Toggle("Apple Health", isOn: isOn).labelsHidden()
+                Toggle("Salud de Apple", isOn: isOn).labelsHidden()
             }
         }
         .card()
@@ -298,9 +298,9 @@ private struct HealthCard: View {
 
     private var message: String {
         switch health.state {
-        case .off: "Save your watch's data to Health"
-        case .on: "Saving steps, heart rate and sleep"
-        case .unavailable: "This install of Galaxios can't use Health. Your data stays in this app."
+        case .off: "Guardar datos del reloj en Salud"
+        case .on: "Guardando pasos, pulso y sueño"
+        case .unavailable: "Esta instalación de Galaxios no puede usar Salud. Tus datos se quedan en esta app."
         case .failed(let reason): reason
         }
     }
@@ -315,29 +315,29 @@ private struct ShareCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Share with Watch").font(.headline)
+            Text("Compartir con el reloj").font(.headline)
             HStack(spacing: 10) {
                 Button {
                     guard let text = UIPasteboard.general.string, !text.isEmpty else {
-                        status = "The clipboard is empty."
+                        status = "El portapapeles está vacío."
                         return
                     }
-                    report { try Sharing.send(text: text) } done: { "Copied to the watch's clipboard." }
+                    report { try Sharing.send(text: text) } done: { "Copiado al portapapeles del reloj." }
                 } label: {
-                    Label("Clipboard", systemImage: "doc.on.clipboard").frame(maxWidth: .infinity)
+                    Label("Copiar", systemImage: "doc.on.clipboard").frame(maxWidth: .infinity)
                 }
                 PhotosPicker(selection: $photo, matching: .images) {
-                    Label("Photo", systemImage: "photo").frame(maxWidth: .infinity)
+                    Label("Foto", systemImage: "photo").frame(maxWidth: .infinity)
                 }
                 Button {
                     picksFile = true
                 } label: {
-                    Label("File", systemImage: "doc").frame(maxWidth: .infinity)
+                    Label("Archivo", systemImage: "doc").frame(maxWidth: .infinity)
                 }
             }
             .buttonStyle(.bordered)
             .disabled(link.link != .connected)
-            Text(status ?? "Text you copy on the watch comes to this iPhone's clipboard. Send a Wear OS app or watch face as a file, and the watch offers to install it.")
+            Text(status ?? "El texto copiado en el reloj llega al portapapeles del iPhone. Envía un archivo APK o carátula para instalarlo en el reloj.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
@@ -347,26 +347,26 @@ private struct ShareCard: View {
             let opened = url.startAccessingSecurityScopedResource()
             defer { if opened { url.stopAccessingSecurityScopedResource() } }
             guard let data = try? Data(contentsOf: url) else {
-                status = "Couldn't open that file."
+                status = "No se pudo abrir ese archivo."
                 return
             }
             let isApp = url.pathExtension.lowercased() == "apk"
-            status = "Sending…"
+            status = "Enviando…"
             report { try Sharing.send(file: data, name: url.lastPathComponent, type: UTType(filenameExtension: url.pathExtension)) } done: {
-                isApp ? "On its way. The watch asks before it installs it." : "On its way. It's in the watch's Downloads, Music or Gallery."
+                isApp ? "En camino. El reloj pedirá confirmar la instalación." : "En camino. Quedará en Descargas, Música o Galería del reloj."
             }
         }
         .onChange(of: photo) { _, item in
             guard let item else { return }
             photo = nil
-            status = "Sending…"
+            status = "Enviando…"
             Task {
                 guard let data = try? await item.loadTransferable(type: Data.self) else {
-                    status = "Couldn't open that photo."
+                    status = "No se pudo abrir esa foto."
                     return
                 }
-                report { try Sharing.send(file: data, name: "Photo.jpg", type: .image) } done: {
-                    "On its way. It shows up in the watch's Gallery."
+                report { try Sharing.send(file: data, name: "Foto.jpg", type: .image) } done: {
+                    "En camino. Aparecerá en la Galería del reloj."
                 }
             }
         }

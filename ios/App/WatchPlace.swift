@@ -67,8 +67,8 @@ final class WatchPlace: NSObject, ObservableObject {
         // iOS suspends the app soon after: the notification waits on its own, and goes if the watch comes back
         if alerts {
             Alerts.show(
-                Alerts.leftBehind, title: "Watch Left Behind",
-                text: "Your watch has been out of reach for two minutes. Open Galaxios to see where you left it.",
+                Alerts.leftBehind, title: "Reloj olvidado",
+                text: "Tu reloj lleva dos minutos fuera de alcance. Abre Galaxios para ver dónde lo dejaste.",
                 after: Double(Self.leftAfter.components.seconds)
             )
         }
@@ -94,7 +94,7 @@ final class WatchPlace: NSObject, ObservableObject {
     func directions() {
         guard let spot else { return }
         let item = MKMapItem(placemark: MKPlacemark(coordinate: spot.coordinate))
-        item.name = "Watch"
+        item.name = "Reloj"
         item.openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeWalking])
     }
 }
@@ -127,11 +127,11 @@ struct WatchPlaceView: View {
                     ))) {
                         MapCircle(center: spot.coordinate, radius: max(spot.accuracy, 10))
                             .foregroundStyle(.blue.opacity(0.15))
-                        Marker("Watch", systemImage: "applewatch", coordinate: spot.coordinate)
+                        Marker("Reloj", systemImage: "applewatch", coordinate: spot.coordinate)
                     }
                     .frame(height: 300)
                     .listRowInsets(EdgeInsets())
-                    Button("Get Directions", systemImage: "arrow.triangle.turn.up.right.diamond.fill") {
+                    Button("Cómo llegar", systemImage: "arrow.triangle.turn.up.right.diamond.fill") {
                         place.directions()
                     }
                 } footer: {
@@ -139,15 +139,15 @@ struct WatchPlaceView: View {
                 }
             } else {
                 ContentUnavailableView(
-                    "No Place Yet", systemImage: "mappin.slash",
-                    description: Text("When your iPhone loses your watch, it notes where it was, and the spot shows here.")
+                    "Sin ubicación aún", systemImage: "mappin.slash",
+                    description: Text("Cuando tu iPhone pierda conexión con el reloj, guardará el lugar y aparecerá aquí.")
                 )
             }
 
             Section {
-                Toggle("Notify When Left Behind", isOn: $place.alerts)
+                Toggle("Avisar si se queda olvidado", isOn: $place.alerts)
                 if !place.canLocate {
-                    Button("Allow Location") {
+                    Button("Permitir ubicación") {
                         if place.mayAsk {
                             place.askToLocate()
                         } else if let url = URL(string: UIApplication.openSettingsURLString) {
@@ -155,15 +155,15 @@ struct WatchPlaceView: View {
                         }
                     }
                 } else if place.isApproximate {
-                    Button("Turn On Precise Location") {
+                    Button("Activar ubicación precisa") {
                         if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
                     }
                 }
             } footer: {
-                Text("If your watch is out of reach for two minutes, your iPhone tells you. The place is only kept on your iPhone.")
+                Text("Si el reloj queda fuera de alcance por dos minutos, el iPhone te avisará. La ubicación solo se guarda en tu iPhone.")
             }
         }
-        .navigationTitle("Where You Left It")
+        .navigationTitle("Dónde lo dejaste")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { place.askToLocate() }
     }
@@ -171,9 +171,9 @@ struct WatchPlaceView: View {
     private func footer(_ spot: WatchPlace.Spot) -> String {
         let when = spot.at.formatted(.relative(presentation: .named))
         let now = link.link == .connected && !place.isLeftBehind
-            ? "Your watch is with you now. This is where your iPhone last lost it, \(when)."
-            : "Your iPhone lost your watch here \(when)."
+            ? "Tu reloj está contigo ahora. El último lugar donde se desconectó fue \(when)."
+            : "Tu iPhone perdió conexión con el reloj aquí \(when)."
         return place.isApproximate || spot.accuracy > 200
-            ? now + " The place is approximate, within about \(Int(spot.accuracy.rounded())) m." : now
+            ? now + " El lugar es aproximado, en un radio de \(Int(spot.accuracy.rounded())) m." : now
     }
 }

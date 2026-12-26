@@ -55,8 +55,8 @@ object Morning {
         val channel = NotificationChannels.channelForCategory(AncsConstants.CATEGORY_OTHER, vibrate = false)
         val notification = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_w_sun)
-            .setContentTitle("Good Morning")
-            .setContentText(lines.firstOrNull() ?: "Have a good day")
+            .setContentTitle("Buenos días")
+            .setContentText(lines.firstOrNull() ?: "Que tengas un buen día")
             .setStyle(NotificationCompat.BigTextStyle().bigText(lines.joinToString("\n\n")))
             .setContentIntent(open)
             .setAutoCancel(true)
@@ -69,16 +69,16 @@ object Morning {
     fun lines(context: Context, now: Long): List<String> = buildList {
         PhoneLink.weather.value?.takeUnless { it.isOld(now) }?.let { weather ->
             val (temperature, condition) = weather.now(now)
-            add("$temperature° ${condition.title}, ${weather.high}° / ${weather.low}°" + weather.place.let { if (it.isBlank()) "" else " in $it" })
+            add("$temperature° ${condition.title}, ${weather.high}° / ${weather.low}°" + weather.place.let { if (it.isBlank()) "" else " en $it" })
         }
         val endOfDay = LocalDate.now().plusDays(1).atStartOfDay(ZoneId.systemDefault()).toEpochSecond()
         PhoneLink.agenda.value?.upcoming(now)?.firstOrNull { !it.allDay && it.start < endOfDay }?.let { event ->
-            add("First: ${event.title} at ${DateFormat.getTimeFormat(context).format(Date(event.start * 1000))}")
+            add("Primero: ${event.title} a las ${DateFormat.getTimeFormat(context).format(Date(event.start * 1000))}")
         }
         val slept = HealthStore.get(context).sleptSeconds(now - 16 * 3600)
-        if (slept >= 3600) add("Slept ${slept / 3600} h ${slept % 3600 / 60} min")
+        if (slept >= 3600) add("Dormiste ${slept / 3600} h ${slept % 3600 / 60} min")
         WatchBridgeService.connectionManager?.phoneBattery?.value?.let { battery ->
-            add("iPhone at ${battery.level}%" + if (battery.isCharging) ", charging" else "")
+            add("iPhone al ${battery.level}%" + if (battery.isCharging) ", cargando" else "")
         }
         PhoneLink.verse.value?.let { add("“${it.english}”\n${it.reference}") }
     }

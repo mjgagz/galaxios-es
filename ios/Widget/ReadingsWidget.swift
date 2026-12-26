@@ -34,7 +34,7 @@ struct ReadingsWidgetView: View {
         if items.isEmpty {
             VStack(spacing: 4) {
                 Image(systemName: "heart.text.square").font(.title2).foregroundStyle(.pink)
-                Text("Measure on your watch to see it here").font(.caption).multilineTextAlignment(.center).foregroundStyle(.secondary)
+                Text("Mide en tu reloj para verlo aquí").font(.caption).multilineTextAlignment(.center).foregroundStyle(.secondary)
             }
         } else {
             switch family {
@@ -89,8 +89,8 @@ struct ReadingsWidget: Widget {
             ReadingsWidgetView(entry: entry)
                 .containerBackground(.background, for: .widget)
         }
-        .configurationDisplayName("Watch Health")
-        .description("Your latest measurements from the watch.")
+        .configurationDisplayName("Salud del reloj")
+        .description("Tus últimas mediciones del reloj.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline])
     }
 }

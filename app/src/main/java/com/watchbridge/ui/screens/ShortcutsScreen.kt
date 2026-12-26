@@ -27,21 +27,21 @@ fun ShortcutsScreen() {
 
     LaunchedEffect(Unit) { PhoneLink.clearShortcutAnswer() }
 
-    WatchList("Shortcuts", SystemColors.Indigo) {
-        if (!connected) item { Footnote("Open Galaxios on the iPhone to reach it.", SystemColors.Orange) }
+    WatchList("Atajos", SystemColors.Indigo) {
+        if (!connected) item { Footnote("Abre Galaxios en el iPhone para usarlos.", SystemColors.Orange) }
         (answer ?: status)?.let { item { Footnote(it) } }
         names.forEach { name ->
             item {
                 CapsuleButton(name, color = SystemColors.Indigo, icon = R.drawable.ic_shortcuts, enabled = connected) {
-                    status = if (PhoneLink.runShortcut(name)) "Asking the iPhone…" else "The iPhone app isn't connected."
+                    status = if (PhoneLink.runShortcut(name)) "Solicitando al iPhone…" else "La app del iPhone no está conectada."
                 }
             }
         }
         if (names.isEmpty()) {
-            item { Footnote("Choose shortcuts in Galaxios on the iPhone, under Watch > Shortcuts on Watch.") }
+            item { Footnote("Elige atajos en Galaxios del iPhone, en Reloj > Atajos en el reloj.") }
         } else {
             item {
-                Footnote("They run on the iPhone. Unless Galaxios is open there, tap its notification to run it.")
+                Footnote("Se ejecutan en el iPhone. Si Galaxios no está abierta ahí, toca su notificación para ejecutarlo.")
             }
         }
     }

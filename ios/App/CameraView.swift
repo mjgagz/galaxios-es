@@ -204,20 +204,20 @@ struct RemoteCameraView: View {
             switch camera.state {
             case .notAllowed:
                 ContentUnavailableView {
-                    Label("Camera Not Allowed", systemImage: "camera.fill")
+                    Label("Cámara no permitida", systemImage: "camera.fill")
                 } description: {
-                    Text("Allow the camera for Galaxios in Settings.")
+                    Text("Permite la cámara para Galaxios en Configuración.")
                 } actions: {
-                    Link("Open Settings", destination: URL(string: UIApplication.openSettingsURLString)!)
+                    Link("Abrir Configuración", destination: URL(string: UIApplication.openSettingsURLString)!)
                 }
             case .unavailable:
-                ContentUnavailableView("No Camera", systemImage: "camera.fill")
+                ContentUnavailableView("Sin cámara", systemImage: "camera.fill")
             default:
                 CameraPreview(session: camera.session).ignoresSafeArea()
             }
             Color.white.opacity(isFlashing ? 0.8 : 0).ignoresSafeArea()
             VStack {
-                Text(camera.isRecording ? "Recording" : "Use your watch to take a photo or video")
+                Text(camera.isRecording ? "Grabando" : "Usa tu reloj para tomar una foto o video")
                     .font(.subheadline.weight(.medium))
                     .padding(.horizontal, 14)
                     .padding(.vertical, 8)
@@ -244,7 +244,7 @@ struct RemoteCameraView: View {
                         .frame(width: 52, height: 52)
                         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 } else {
-                    Button("Done", action: close).font(.headline)
+                    Button("Listo", action: close).font(.headline)
                 }
             }
             .frame(width: 72)
@@ -253,13 +253,13 @@ struct RemoteCameraView: View {
                 Circle().fill(.white).frame(width: 62, height: 62).padding(5)
                     .overlay(Circle().stroke(.white, lineWidth: 4))
             }
-            .accessibilityLabel("Take Photo")
+            .accessibilityLabel("Tomar foto")
             Spacer()
             HStack(spacing: 18) {
                 Button { camera.flip() } label: { Image(systemName: "arrow.triangle.2.circlepath.camera").font(.title2) }
-                    .accessibilityLabel("Switch Camera")
+                    .accessibilityLabel("Cambiar cámara")
                 if camera.lastPhoto != nil {
-                    Button(action: close) { Image(systemName: "xmark").font(.title2) }.accessibilityLabel("Close")
+                    Button(action: close) { Image(systemName: "xmark").font(.title2) }.accessibilityLabel("Cerrar")
                 }
             }
             .frame(width: 72)

@@ -84,7 +84,7 @@ class WorkoutService : Service() {
         } catch (e: RuntimeException) {
             // Android refuses when none of the sensor permissions were given
             Log.e(TAG, "Not allowed to run", e)
-            WorkoutRecorder.fail("Allow Physical activity and Sensors for Galaxios in the watch's settings.")
+            WorkoutRecorder.fail("Permite Actividad física y Sensores para Galaxios en los ajustes del reloj.")
             stopSelf()
             return
         }
@@ -119,7 +119,7 @@ class WorkoutService : Service() {
         val builder = NotificationCompat.Builder(this, WatchBridgeApp.SERVICE_CHANNEL_ID)
             .setSmallIcon(sport.icon)
             .setContentTitle(sport.title)
-            .setContentText("Recording your workout")
+            .setContentText("Registrando tu entrenamiento")
             .setCategory(NotificationCompat.CATEGORY_WORKOUT)
             .setContentIntent(open)
             .setOngoing(true)

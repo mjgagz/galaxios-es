@@ -38,14 +38,14 @@ data class Weather(
 }
 
 enum class Condition(val title: String, @DrawableRes val icon: Int) {
-    SUNNY("Sunny", R.drawable.ic_w_sun),
-    CLEAR("Clear", R.drawable.ic_w_moon),
-    PARTLY_CLOUDY("Partly Cloudy", R.drawable.ic_w_partly),
-    CLOUDY("Cloudy", R.drawable.ic_w_cloud),
-    FOG("Fog", R.drawable.ic_w_fog),
-    RAIN("Rain", R.drawable.ic_w_rain),
-    SNOW("Snow", R.drawable.ic_w_snow),
-    STORM("Thunderstorms", R.drawable.ic_w_storm);
+    SUNNY("Soleado", R.drawable.ic_w_sun),
+    CLEAR("Despejado", R.drawable.ic_w_moon),
+    PARTLY_CLOUDY("Parc. nublado", R.drawable.ic_w_partly),
+    CLOUDY("Nublado", R.drawable.ic_w_cloud),
+    FOG("Niebla", R.drawable.ic_w_fog),
+    RAIN("Lluvia", R.drawable.ic_w_rain),
+    SNOW("Nieve", R.drawable.ic_w_snow),
+    STORM("Tormentas", R.drawable.ic_w_storm);
 
     companion object {
         /** From a WMO weather code. */

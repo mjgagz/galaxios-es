@@ -106,26 +106,26 @@ fun HomeScreen(
         item { PhoneHeader(status, battery.takeIf { state == State.READY }) }
 
         if (usingAndroid) {
-            item { CapsuleButton("Switch to iPhone", icon = R.drawable.ic_swap) { switchToIphone(context) } }
+            item { CapsuleButton("Cambiar a iPhone", icon = R.drawable.ic_swap) { switchToIphone(context) } }
         } else when (state) {
             State.BLUETOOTH_OFF -> item {
-                CapsuleButton("Turn On Bluetooth", icon = R.drawable.ic_bluetooth, onClick = onTurnOnBluetooth)
+                CapsuleButton("Encender Bluetooth", icon = R.drawable.ic_bluetooth, onClick = onTurnOnBluetooth)
             }
             State.IDLE, State.FAILED -> item {
                 // A phone paired before is reconnected directly; pairing is only for a first phone
                 val paired = remember(state) { BondManager(context).hasPairedPhone() }
                 CapsuleButton(
-                    if (paired) "Reconnect" else "Pair iPhone", icon = R.drawable.ic_bluetooth,
+                    if (paired) "Reconectar" else "Vincular iPhone", icon = R.drawable.ic_bluetooth,
                     onClick = if (paired) onReconnect else onNavigateToPairing
                 )
             }
             State.DISCONNECTED, State.WAITING_TO_RECONNECT, State.WAITING_FOR_PHONE -> item {
-                CapsuleButton("Reconnect", icon = R.drawable.ic_bluetooth, onClick = onReconnect)
+                CapsuleButton("Reconectar", icon = R.drawable.ic_bluetooth, onClick = onReconnect)
             }
             State.NOT_SHARING -> item {
                 Text(
-                    "On the iPhone, open Settings > Bluetooth, tap ⓘ next to this watch and turn on " +
-                        "Share System Notifications.",
+                    "En el iPhone, abre Ajustes > Bluetooth, toca ⓘ junto a este reloj y activa " +
+                        "Compartir notificaciones del sistema.",
                     style = MaterialTheme.typography.caption2,
                     color = SystemColors.SecondaryLabel,
                     textAlign = TextAlign.Center,
@@ -140,11 +140,11 @@ fun HomeScreen(
                 Modifier.fillMaxWidth().padding(vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(9.dp, Alignment.CenterHorizontally)
             ) {
-                CircleButton(R.drawable.ic_find, "Find iPhone", SystemColors.Green) {
+                CircleButton(R.drawable.ic_find, "Buscar iPhone", SystemColors.Green) {
                     open(FindPhoneActivity::class.java)
                 }
-                CircleButton(R.drawable.ic_camera, "Camera") { open(CameraRemoteActivity::class.java) }
-                CircleButton(R.drawable.ic_swap, "Use with Android") {
+                CircleButton(R.drawable.ic_camera, "Cámara") { open(CameraRemoteActivity::class.java) }
+                CircleButton(R.drawable.ic_swap, "Usar con Android") {
                     PhoneSwitch.use(context, PhoneSwitch.Phone.ANDROID)
                 }
             }
@@ -164,8 +164,8 @@ fun HomeScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(painterResource(R.drawable.ic_run), null, Modifier.size(30.dp), tint = SystemColors.Green)
                     Column(Modifier.padding(start = 10.dp)) {
-                        Text("Workout", style = MaterialTheme.typography.title3)
-                        Detail("Map, pace, heart rate")
+                        Text("Entreno", style = MaterialTheme.typography.title3)
+                        Detail("Mapa, ritmo, pulso")
                     }
                 }
             }
@@ -179,9 +179,9 @@ fun HomeScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(painterResource(R.drawable.ic_phone), null, Modifier.size(28.dp), tint = SystemColors.Green)
                         Column(Modifier.padding(start = 10.dp)) {
-                            Text("Phone", style = MaterialTheme.typography.title3)
+                            Text("Teléfono", style = MaterialTheme.typography.title3)
                             val last = calls.firstOrNull()
-                            Detail(if (last != null) last.name.ifBlank { last.number } else "Contacts and calls")
+                            Detail(if (last != null) last.name.ifBlank { last.number } else "Contactos y llamadas")
                         }
                     }
                 }
@@ -191,8 +191,8 @@ fun HomeScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(painterResource(R.drawable.ic_swap), null, Modifier.size(28.dp), tint = SystemColors.Indigo)
                         Column(Modifier.padding(start = 10.dp)) {
-                            Text("Share", style = MaterialTheme.typography.title3)
-                            Detail("Clipboard and files")
+                            Text("Compartir", style = MaterialTheme.typography.title3)
+                            Detail("Portapapeles y archivos")
                         }
                     }
                 }
@@ -202,8 +202,8 @@ fun HomeScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(painterResource(R.drawable.ic_mic), null, Modifier.size(28.dp), tint = SystemColors.Orange)
                         Column(Modifier.padding(start = 10.dp)) {
-                            Text("Voice", style = MaterialTheme.typography.title3)
-                            Detail("Reminders and memos")
+                            Text("Voz", style = MaterialTheme.typography.title3)
+                            Detail("Recordatorios y notas")
                         }
                     }
                 }
@@ -213,8 +213,8 @@ fun HomeScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(painterResource(R.drawable.ic_shortcuts), null, Modifier.size(28.dp), tint = SystemColors.Indigo)
                         Column(Modifier.padding(start = 10.dp)) {
-                            Text("Shortcuts", style = MaterialTheme.typography.title3)
-                            Detail("Run them on the iPhone")
+                            Text("Atajos", style = MaterialTheme.typography.title3)
+                            Detail("Ejecutar en el iPhone")
                         }
                     }
                 }
@@ -225,8 +225,8 @@ fun HomeScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(painterResource(R.drawable.ic_health), null, Modifier.size(28.dp), tint = SystemColors.Pink)
                         Column(Modifier.padding(start = 10.dp)) {
-                            Text("Measure", style = MaterialTheme.typography.title3)
-                            Detail("Heart, blood oxygen, stress, body")
+                            Text("Medir", style = MaterialTheme.typography.title3)
+                            Detail("Pulso, SpO2, estrés, cuerpo")
                         }
                     }
                 }
@@ -239,7 +239,7 @@ fun HomeScreen(
             }
         }
         item { MediaCard(media, onNavigateToMedia) }
-        item { NavigationRow("Settings", R.drawable.ic_settings, SystemColors.Gray, onClick = onNavigateToSettings) }
+        item { NavigationRow("Ajustes", R.drawable.ic_settings, SystemColors.Gray, onClick = onNavigateToSettings) }
     }
 }
 
@@ -247,20 +247,20 @@ private class Status(val text: String, val detail: String?, val color: Color, va
 
 private fun statusOf(state: State, usingAndroid: Boolean): Status {
     if (usingAndroid) return Status(
-        "Using Android", if (state == State.READY) "Your iPhone is quiet" else "iPhone not connected", SystemColors.Gray
+        "Usando Android", if (state == State.READY) "Tu iPhone está en silencio" else "iPhone sin conexión", SystemColors.Gray
     )
     return when (state) {
-        State.IDLE -> Status("Not Connected", null, SystemColors.Gray)
-        State.ADVERTISING -> Status("Ready to Pair", null, SystemColors.Blue, busy = true)
+        State.IDLE -> Status("Sin conexión", null, SystemColors.Gray)
+        State.ADVERTISING -> Status("Listo para vincular", null, SystemColors.Blue, busy = true)
         State.CONNECTING, State.CONNECTED, State.RECONNECTING ->
-            Status("Connecting…", null, SystemColors.Blue, busy = true)
-        State.READY -> Status("iPhone", "Connected", SystemColors.Green)
-        State.NOT_SHARING -> Status("No Notifications", "The iPhone isn't sharing them", SystemColors.Orange)
-        State.DISCONNECTED -> Status("Disconnected", null, SystemColors.Red)
-        State.WAITING_TO_RECONNECT -> Status("Disconnected", "Trying again soon", SystemColors.Orange)
-        State.WAITING_FOR_PHONE -> Status("Out of Reach", "Connects when it's near", SystemColors.Orange)
-        State.BLUETOOTH_OFF -> Status("Bluetooth Off", null, SystemColors.Red)
-        State.FAILED -> Status("Not Paired", null, SystemColors.Red)
+            Status("Conectando…", null, SystemColors.Blue, busy = true)
+        State.READY -> Status("iPhone", "Conectado", SystemColors.Green)
+        State.NOT_SHARING -> Status("Sin notificaciones", "El iPhone no las comparte", SystemColors.Orange)
+        State.DISCONNECTED -> Status("Desconectado", null, SystemColors.Red)
+        State.WAITING_TO_RECONNECT -> Status("Desconectado", "Reintentando pronto", SystemColors.Orange)
+        State.WAITING_FOR_PHONE -> Status("Fuera de alcance", "Se conecta al acercarse", SystemColors.Orange)
+        State.BLUETOOTH_OFF -> Status("Bluetooth apagado", null, SystemColors.Red)
+        State.FAILED -> Status("Sin vincular", null, SystemColors.Red)
     }
 }
 
@@ -312,7 +312,7 @@ private fun ActivityCard(health: HealthSummary, goal: Int, onClick: () -> Unit) 
         }
         Column(Modifier.padding(start = 12.dp)) {
             Text("%,d".format(health.steps), style = NumberStyle.copy(fontSize = 21.sp), color = SystemColors.Pink)
-            Detail("of %,d steps".format(goal))
+            Detail("de %,d pasos".format(goal))
             if (health.bpm != null) Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(painterResource(R.drawable.ic_health), null, Modifier.size(12.dp), tint = SystemColors.Red)
                 Text(
@@ -329,8 +329,8 @@ private fun WeatherCard(weather: Weather?, now: Long, onClick: () -> Unit) {
     val current = weather?.now(now)
     Platter(brush = skyOf(current?.second), onClick = onClick) {
         if (weather == null || current == null) {
-            Text("Weather", style = MaterialTheme.typography.title3)
-            Detail("Turn on in the iPhone app")
+            Text("Clima", style = MaterialTheme.typography.title3)
+            Detail("Actívalo en la app del iPhone")
         } else Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(
@@ -341,7 +341,7 @@ private fun WeatherCard(weather: Weather?, now: Long, onClick: () -> Unit) {
             }
             Column(horizontalAlignment = Alignment.End) {
                 Image(painterResource(current.second.icon), current.second.title, Modifier.size(24.dp))
-                Text("H:${weather.high}° L:${weather.low}°", style = MaterialTheme.typography.caption3)
+                Text("Máx:${weather.high}° Mín:${weather.low}°", style = MaterialTheme.typography.caption3)
             }
         }
     }
@@ -358,15 +358,15 @@ private fun AgendaCard(agenda: Agenda?, now: Long, onClick: () -> Unit) = Platte
         )
         Column(Modifier.padding(start = 9.dp)) {
             Text(
-                next?.title ?: if (agenda == null) "Calendar" else "No Upcoming Events",
+                next?.title ?: if (agenda == null) "Calendario" else "Sin eventos próximos",
                 style = MaterialTheme.typography.title3, maxLines = 1, overflow = TextOverflow.Ellipsis
             )
             Detail(
                 when {
                     next != null -> dayAndTime(context, next)
-                    agenda == null -> "Turn on in the iPhone app"
-                    agenda.reminders.isEmpty() -> "Nothing else either"
-                    else -> "${agenda.reminders.size} reminder" + if (agenda.reminders.size == 1) "" else "s"
+                    agenda == null -> "Actívalo en la app del iPhone"
+                    agenda.reminders.isEmpty() -> "Nada más por ahora"
+                    else -> "${agenda.reminders.size} recordatorio" + if (agenda.reminders.size == 1) "" else "s"
                 }
             )
         }
@@ -384,10 +384,10 @@ private fun MediaCard(media: AmsMediaManager.MediaState, onClick: () -> Unit) = 
         ) { Icon(painterResource(R.drawable.ic_music_note), null, Modifier.size(20.dp), tint = Color.White) }
         Column(Modifier.padding(start = 10.dp)) {
             Text(
-                media.title.ifEmpty { media.playerName.ifEmpty { "Now Playing" } },
+                media.title.ifEmpty { media.playerName.ifEmpty { "En reproducción" } },
                 style = MaterialTheme.typography.title3, maxLines = 1, overflow = TextOverflow.Ellipsis
             )
-            Detail(media.artist.ifEmpty { if (media.hasPlayer) media.playerName else "Not playing" })
+            Detail(media.artist.ifEmpty { if (media.hasPlayer) media.playerName else "Sin reproducir" })
         }
     }
 }
@@ -400,7 +400,7 @@ private fun VerseCard(verse: com.watchbridge.phone.Verse, onClick: () -> Unit) {
         onClick = onClick
     ) {
         Column {
-            Text("Today's Verse", style = MaterialTheme.typography.caption1, color = SystemColors.Teal)
+            Text("Verso de hoy", style = MaterialTheme.typography.caption1, color = SystemColors.Teal)
             Text(
                 verse.english, style = MaterialTheme.typography.body2, maxLines = 3,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp)

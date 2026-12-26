@@ -105,8 +105,8 @@ object WatchRinger {
             NOTIFICATION_ID,
             NotificationCompat.Builder(context, WatchBridgeApp.FIND_WATCH_CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_phone)
-                .setContentTitle("Here I am")
-                .setContentText("Your iPhone is looking for this watch")
+                .setContentTitle("Aquí estoy")
+                .setContentText("Tu iPhone está buscando este reloj")
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setContentIntent(open)
                 .setFullScreenIntent(open, true)

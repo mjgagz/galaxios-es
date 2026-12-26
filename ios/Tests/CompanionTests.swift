@@ -116,7 +116,7 @@ final class WorkoutTests: XCTestCase {
         let records = Training.records([fast, slow], running: true, units: DistanceUnits(isMetric: true))
         XCTAssertEqual(records.first { $0.title == "1 km" }?.value, "4:10")
         XCTAssertEqual(records.first { $0.title == "1 km" }?.workout, fast.id)
-        XCTAssertEqual(records.first { $0.title == "Longest Run" }?.workout, slow.id)
+        XCTAssertEqual(records.first { $0.title == "Carrera más larga" }?.workout, slow.id)
         XCTAssertNil(records.first { $0.title == "10 km" })
         XCTAssertTrue(Training.records([fast], running: false).isEmpty)
     }
@@ -242,7 +242,7 @@ final class ExportTests: XCTestCase {
 
     func testTables() {
         let workouts = DataExport.workoutTable([(run, "The \"long\" one")]).split(separator: "\n")
-        XCTAssertEqual(workouts.last, "2025-12-10T00:00:00Z,\"Outdoor Run\",\"The \"\"long\"\" one\",590,2000.0,12.0,150.5,145")
+        XCTAssertEqual(workouts.last, "2025-12-10T00:00:00Z,\"Carrera al aire libre\",\"The \"\"long\"\" one\",590,2000.0,12.0,150.5,145")
         let sleep = HealthRecord(id: 1, type: .sleep, start: 1_765_324_800, duration: 600, value: 1)
         XCTAssertEqual(
             DataExport.healthTable([sleep]).split(separator: "\n").last,
@@ -288,8 +288,8 @@ final class EcgReadingTests: XCTestCase {
             "regularity": 92
         ]))
         XCTAssertEqual(reading.ecgRhythm, .sinus)
-        XCTAssertEqual(reading.ecgScreeningSummary, "Regular Rhythm (Sinus Tendency) · Regularity 92%")
-        XCTAssertEqual(reading.detail, "Regular Rhythm (Sinus Tendency) · Regularity 92%")
+        XCTAssertEqual(reading.ecgScreeningSummary, "Ritmo regular (tendencia sinusal) · Regularidad 92%")
+        XCTAssertEqual(reading.detail, "Ritmo regular (tendencia sinusal) · Regularidad 92%")
 
         let legacy = try XCTUnwrap(WatchReading([
             "id": "ecg-legacy",
@@ -298,6 +298,6 @@ final class EcgReadingTests: XCTestCase {
             "hr": 65
         ]))
         XCTAssertNil(legacy.ecgRhythm)
-        XCTAssertEqual(legacy.detail, "30 seconds, one lead")
+        XCTAssertEqual(legacy.detail, "30 segundos, una derivación")
     }
 }

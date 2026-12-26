@@ -78,7 +78,7 @@ object WatchApps {
         val intent = context.packageManager.getLaunchIntentForPackage(name) ?: return false
         val label = runCatching { context.packageManager.getApplicationLabel(context.packageManager.getApplicationInfo(name, 0)) }
             .getOrDefault(name)
-        return WatchLauncher.open(context, intent, label.toString(), "Your iPhone opened it. Tap to see it.")
+        return WatchLauncher.open(context, intent, label.toString(), "Tu iPhone la abrió. Toca para verla.")
     }
 
     /** Android asks on the watch before it removes anything. */
@@ -88,7 +88,7 @@ object WatchApps {
         val label = context.packageManager.getApplicationLabel(info)
         return WatchLauncher.open(
             context, Intent(Intent.ACTION_DELETE, Uri.parse("package:$name")),
-            "Uninstall $label?", "Your iPhone asked to remove it. Tap to choose."
+            "¿Desinstalar $label?", "Tu iPhone pidió eliminarla. Toca para elegir."
         )
     }
 
@@ -133,11 +133,11 @@ object WatchAlarms {
         }
         val time = "%d:%02d".format(json.getInt("h"), json.getInt("m"))
         Log.i("WatchAlarms", "Alarm at $time from the iPhone")
-        return WatchLauncher.open(context, intent, "Alarm at $time", "Your iPhone set an alarm. Tap to add it.")
+        return WatchLauncher.open(context, intent, "Alarma a las $time", "Tu iPhone puso una alarma. Toca para agregarla.")
     }
 
     fun show(context: Context): Boolean =
-        WatchLauncher.open(context, intent(context, AlarmClock.ACTION_SHOW_ALARMS), "Alarms", "Your iPhone opened your alarms.")
+        WatchLauncher.open(context, intent(context, AlarmClock.ACTION_SHOW_ALARMS), "Alarmas", "Tu iPhone abrió tus alarmas.")
 
     fun watch(context: Context, changed: () -> Unit) {
         context.registerReceiver(object : BroadcastReceiver() {

@@ -1,11 +1,11 @@
 import AppIntents
 
 struct SetWatchDoNotDisturbIntent: AppIntent {
-    static let title: LocalizedStringResource = "Set Watch Do Not Disturb"
-    static let description = IntentDescription("Turns Do Not Disturb on your Galaxy Watch on or off.")
-    static var parameterSummary: some ParameterSummary { Summary("Turn Do Not Disturb on the watch \(\.$isOn)") }
+    static let title: LocalizedStringResource = "No molestar en el reloj"
+    static let description = IntentDescription("Activa o desactiva No molestar en tu Galaxy Watch.")
+    static var parameterSummary: some ParameterSummary { Summary("Activar No molestar en el reloj: \(\.$isOn)") }
 
-    @Parameter(title: "On", default: true) var isOn: Bool
+    @Parameter(title: "Activado", default: true) var isOn: Bool
 
     @MainActor
     func perform() async throws -> some IntentResult {
@@ -17,13 +17,13 @@ struct SetWatchDoNotDisturbIntent: AppIntent {
 /// Settings > Focus > a Focus > Add Filter: the watch goes quiet with the iPhone.
 struct WatchFocusFilter: SetFocusFilterIntent {
     static let title: LocalizedStringResource = "Galaxy Watch"
-    static let description = IntentDescription("Turns on Do Not Disturb on your watch during this Focus.")
+    static let description = IntentDescription("Activa No molestar en tu reloj durante este modo de concentración.")
 
     /// Off by default: iOS runs the filter with the defaults when the Focus ends.
-    @Parameter(title: "Do Not Disturb on Watch", default: false) var isQuiet: Bool
+    @Parameter(title: "No molestar en el reloj", default: false) var isQuiet: Bool
 
     var displayRepresentation: DisplayRepresentation {
-        DisplayRepresentation(title: "Do Not Disturb on Watch", subtitle: isQuiet ? "On" : "Off")
+        DisplayRepresentation(title: "No molestar en el reloj", subtitle: isQuiet ? "Activado" : "Desactivado")
     }
 
     @MainActor
@@ -34,76 +34,76 @@ struct WatchFocusFilter: SetFocusFilterIntent {
 }
 
 struct WatchBatteryIntent: AppIntent {
-    static let title: LocalizedStringResource = "Get Watch Battery"
-    static let description = IntentDescription("How much charge your Galaxy Watch has left, in percent.")
+    static let title: LocalizedStringResource = "Consultar batería del reloj"
+    static let description = IntentDescription("Cuánta carga le queda a tu Galaxy Watch, en porcentaje.")
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<Int> & ProvidesDialog {
         guard let battery = WatchLink.shared.watch?.battery else { throw WatchNotNear() }
-        return .result(value: battery, dialog: "Your watch has \(battery) percent left.")
+        return .result(value: battery, dialog: "A tu reloj le queda \(battery) por ciento.")
     }
 }
 
 struct StepsIntent: AppIntent {
-    static let title: LocalizedStringResource = "Get Today's Steps"
-    static let description = IntentDescription("The steps your Galaxy Watch counted today.")
+    static let title: LocalizedStringResource = "Consultar pasos de hoy"
+    static let description = IntentDescription("Los pasos que contó tu Galaxy Watch hoy.")
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<Int> & ProvidesDialog {
         let steps = Int(WatchLink.shared.archive.today(.steps) ?? 0)
-        return .result(value: steps, dialog: "You've taken \(steps) steps today.")
+        return .result(value: steps, dialog: "Llevas \(steps) pasos hoy.")
     }
 }
 
 enum WatchMeasurement: String, AppEnum {
     case heart, oxygen, skin, hrv, body, ecg
 
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Measurement"
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Medición"
     static let caseDisplayRepresentations: [WatchMeasurement: DisplayRepresentation] = [
-        .heart: "Heart Rate", .oxygen: "Blood Oxygen", .skin: "Skin Temperature",
-        .hrv: "Stress and HRV", .body: "Body Composition", .ecg: "ECG"
+        .heart: "Frecuencia cardíaca", .oxygen: "Oxígeno en sangre", .skin: "Temperatura de la piel",
+        .hrv: "Estrés y VFC", .body: "Composición corporal", .ecg: "ECG"
     ]
 }
 
 struct MeasureOnWatchIntent: AppIntent {
-    static let title: LocalizedStringResource = "Measure on Watch"
-    static let description = IntentDescription("Starts a measurement on your Galaxy Watch with Galaxios Health. The reading comes to Galaxios and Health.")
-    static var parameterSummary: some ParameterSummary { Summary("Measure \(\.$kind) on the watch") }
+    static let title: LocalizedStringResource = "Medir en el reloj"
+    static let description = IntentDescription("Inicia una medición en tu Galaxy Watch con Galaxios Salud. El resultado se guarda en Galaxios y en Salud.")
+    static var parameterSummary: some ParameterSummary { Summary("Medir \(\.$kind) en el reloj") }
 
-    @Parameter(title: "Measurement", default: .heart) var kind: WatchMeasurement
+    @Parameter(title: "Medición", default: .heart) var kind: WatchMeasurement
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         guard WatchActions.measure?(kind.rawValue, 0) == true else { throw WatchNotNear() }
-        return .result(dialog: "Look at your watch.")
+        return .result(dialog: "Mira tu reloj.")
     }
 }
 
 struct BreatheOnWatchIntent: AppIntent {
-    static let title: LocalizedStringResource = "Breathe on Watch"
-    static let description = IntentDescription("Starts a breathing session on your Galaxy Watch, saved to Health as Mindful Minutes.")
-    static var parameterSummary: some ParameterSummary { Summary("Breathe for \(\.$minutes) minutes on the watch") }
+    static let title: LocalizedStringResource = "Respirar en el reloj"
+    static let description = IntentDescription("Inicia una sesión de respiración en tu Galaxy Watch, guardada en Salud como minutos de atención plena.")
+    static var parameterSummary: some ParameterSummary { Summary("Respirar \(\.$minutes) minutos en el reloj") }
 
-    @Parameter(title: "Minutes", default: 1, inclusiveRange: (1, 10)) var minutes: Int
+    @Parameter(title: "Minutos", default: 1, inclusiveRange: (1, 10)) var minutes: Int
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         guard WatchActions.measure?("breathe", minutes) == true else { throw WatchNotNear() }
-        return .result(dialog: "Look at your watch.")
+        return .result(dialog: "Mira tu reloj.")
     }
 }
 
 struct LatestReadingIntent: AppIntent {
-    static let title: LocalizedStringResource = "Get Latest Watch Reading"
-    static let description = IntentDescription("The last heart rate, blood oxygen or other measurement from your Galaxy Watch.")
-    static var parameterSummary: some ParameterSummary { Summary("Latest \(\.$kind)") }
+    static let title: LocalizedStringResource = "Última medición del reloj"
+    static let description = IntentDescription("La última medición de frecuencia cardíaca, oxígeno en sangre u otra de tu Galaxy Watch.")
+    static var parameterSummary: some ParameterSummary { Summary("Última medición de \(\.$kind)") }
 
-    @Parameter(title: "Measurement", default: .heart) var kind: WatchMeasurement
+    @Parameter(title: "Medición", default: .heart) var kind: WatchMeasurement
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
         guard let item = ReadingsSnapshot.load()?.items.first(where: { $0.kind == kind.rawValue }) else {
-            return .result(value: "", dialog: "There's no reading of that yet.")
+            return .result(value: "", dialog: "Todavía no hay mediciones de ese tipo.")
         }
         let when = item.date.formatted(.relative(presentation: .named))
         return .result(value: item.headline, dialog: "\(item.headline), \(when).")
@@ -111,18 +111,18 @@ struct LatestReadingIntent: AppIntent {
 }
 
 struct SetWatchAlarmIntent: AppIntent {
-    static let title: LocalizedStringResource = "Set Watch Alarm"
-    static let description = IntentDescription("Adds an alarm to the Alarm app on your Galaxy Watch.")
-    static var parameterSummary: some ParameterSummary { Summary("Set an alarm on the watch for \(\.$time)") }
+    static let title: LocalizedStringResource = "Poner alarma en el reloj"
+    static let description = IntentDescription("Agrega una alarma a la app Reloj de tu Galaxy Watch.")
+    static var parameterSummary: some ParameterSummary { Summary("Poner alarma en el reloj a las \(\.$time)") }
 
-    @Parameter(title: "Time") var time: Date
-    @Parameter(title: "Label", default: "") var label: String
+    @Parameter(title: "Hora") var time: Date
+    @Parameter(title: "Etiqueta", default: "") var label: String
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let parts = Calendar.current.dateComponents([.hour, .minute], from: time)
         guard WatchActions.setAlarm?(parts.hour ?? 7, parts.minute ?? 0, label) == true else { throw WatchNotNear() }
-        return .result(dialog: "Alarm set on your watch for \(time.formatted(date: .omitted, time: .shortened)).")
+        return .result(dialog: "Alarma puesta en tu reloj a las \(time.formatted(date: .omitted, time: .shortened)).")
     }
 }
 
@@ -130,44 +130,44 @@ struct WatchShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
             intent: MeasureOnWatchIntent(),
-            phrases: ["Measure my \(\.$kind) with \(.applicationName)", "Measure on my watch with \(.applicationName)"],
-            shortTitle: "Measure on Watch", systemImageName: "heart.text.square"
+            phrases: ["Mide mi \(\.$kind) con \(.applicationName)", "Medir en mi reloj con \(.applicationName)"],
+            shortTitle: "Medir en el reloj", systemImageName: "heart.text.square"
         )
         AppShortcut(
             intent: BreatheOnWatchIntent(),
-            phrases: ["Breathe with \(.applicationName)", "Start breathing on my watch with \(.applicationName)"],
-            shortTitle: "Breathe", systemImageName: "wind"
+            phrases: ["Respirar con \(.applicationName)", "Iniciar respiración en mi reloj con \(.applicationName)"],
+            shortTitle: "Respirar", systemImageName: "wind"
         )
         AppShortcut(
             intent: LatestReadingIntent(),
-            phrases: ["My latest \(\.$kind) in \(.applicationName)", "Last watch reading in \(.applicationName)"],
-            shortTitle: "Latest Reading", systemImageName: "waveform.path.ecg"
+            phrases: ["Mi última \(\.$kind) en \(.applicationName)", "Última medición del reloj en \(.applicationName)"],
+            shortTitle: "Última medición", systemImageName: "waveform.path.ecg"
         )
         AppShortcut(
             intent: FindWatchIntent(),
-            phrases: ["Find my watch with \(.applicationName)", "Ring my watch with \(.applicationName)"],
-            shortTitle: "Find My Watch", systemImageName: "applewatch.radiowaves.left.and.right"
+            phrases: ["Buscar mi reloj con \(.applicationName)", "Hacer sonar mi reloj con \(.applicationName)"],
+            shortTitle: "Buscar mi reloj", systemImageName: "applewatch.radiowaves.left.and.right"
         )
         AppShortcut(
             intent: WatchBatteryIntent(),
-            phrases: ["Watch battery in \(.applicationName)", "How much battery does my watch have in \(.applicationName)"],
-            shortTitle: "Watch Battery", systemImageName: "battery.75percent"
+            phrases: ["Batería del reloj en \(.applicationName)", "Cuánta batería tiene mi reloj en \(.applicationName)"],
+            shortTitle: "Batería del reloj", systemImageName: "battery.75percent"
         )
         AppShortcut(
             intent: StepsIntent(),
-            phrases: ["My steps in \(.applicationName)", "How many steps today in \(.applicationName)"],
-            shortTitle: "Today's Steps", systemImageName: "figure.walk"
+            phrases: ["Mis pasos en \(.applicationName)", "Cuántos pasos llevo hoy en \(.applicationName)"],
+            shortTitle: "Pasos de hoy", systemImageName: "figure.walk"
         )
     }
 }
 
 /// With Get Clipboard before it, this puts the iPhone's clipboard on the watch.
 struct SendTextToWatchIntent: AppIntent {
-    static let title: LocalizedStringResource = "Send Text to Watch"
-    static let description = IntentDescription("Puts text on your Galaxy Watch's clipboard, ready to paste.")
-    static var parameterSummary: some ParameterSummary { Summary("Send \(\.$text) to the watch") }
+    static let title: LocalizedStringResource = "Enviar texto al reloj"
+    static let description = IntentDescription("Copia texto al portapapeles de tu Galaxy Watch, listo para pegar.")
+    static var parameterSummary: some ParameterSummary { Summary("Enviar \(\.$text) al reloj") }
 
-    @Parameter(title: "Text") var text: String
+    @Parameter(title: "Texto") var text: String
 
     @MainActor
     func perform() async throws -> some IntentResult {
@@ -179,11 +179,11 @@ struct SendTextToWatchIntent: AppIntent {
 
 /// Photos land in the watch's Gallery; other files in its Downloads.
 struct SendFileToWatchIntent: AppIntent {
-    static let title: LocalizedStringResource = "Send File to Watch"
-    static let description = IntentDescription("Sends a photo or file to your Galaxy Watch over Bluetooth. Photos are made smaller first.")
-    static var parameterSummary: some ParameterSummary { Summary("Send \(\.$file) to the watch") }
+    static let title: LocalizedStringResource = "Enviar archivo al reloj"
+    static let description = IntentDescription("Envía una foto o archivo a tu Galaxy Watch por Bluetooth. Las fotos se reducen primero.")
+    static var parameterSummary: some ParameterSummary { Summary("Enviar \(\.$file) al reloj") }
 
-    @Parameter(title: "File") var file: IntentFile
+    @Parameter(title: "Archivo") var file: IntentFile
 
     @MainActor
     func perform() async throws -> some IntentResult {

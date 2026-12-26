@@ -32,18 +32,18 @@ final class ShortcutRunner: NSObject, ObservableObject {
 
     /// Runs it now, or asks with a notification; returns what to tell the watch.
     func run(_ name: String) -> String {
-        guard names.contains(name) else { return "“\(name)” isn't in Galaxios's list anymore." }
+        guard names.contains(name) else { return "“\(name)” ya no está en la lista de Galaxios." }
         if UIApplication.shared.applicationState == .active {
             open(name)
-            return "Running “\(name)” on the iPhone."
+            return "Ejecutando “\(name)” en el iPhone."
         }
         let content = UNMutableNotificationContent()
-        content.title = "Run “\(name)”"
-        content.body = "From your watch. Tap to run it."
+        content.title = "Ejecutar “\(name)”"
+        content.body = "Desde tu reloj. Toca para ejecutarlo."
         content.sound = .default
         content.userInfo = ["shortcut": name]
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: Alerts.shortcut, content: content, trigger: nil))
-        return "Tap the notification on the iPhone to run “\(name)”."
+        return "Toca la notificación en el iPhone para ejecutar “\(name)”."
     }
 
     nonisolated static func url(for name: String) -> URL? {
