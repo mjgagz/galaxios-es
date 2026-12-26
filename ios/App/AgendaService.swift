@@ -77,10 +77,10 @@ final class AgendaService: ObservableObject {
     /// when it's due. Returns what to show on the watch.
     func add(spoken text: String) -> String {
         guard EKEventStore.authorizationStatus(for: .reminder) == .fullAccess else {
-            return "Galaxios may not add reminders. On the iPhone, turn on Calendar and Reminders in Galaxios."
+            return "Galaxios no tiene permiso para recordatorios. Activa Calendario y Recordatorios en la app del iPhone."
         }
         let (title, due) = Self.reminder(from: text)
-        guard !title.isEmpty else { return "That had nothing to remind you of." }
+        guard !title.isEmpty else { return "No se encontró nada que recordar." }
         let reminder = EKReminder(eventStore: store)
         reminder.title = title
         reminder.calendar = store.defaultCalendarForNewReminders()
@@ -91,21 +91,23 @@ final class AgendaService: ObservableObject {
         do {
             try store.save(reminder, commit: true)
         } catch {
-            return "The iPhone couldn't add it."
+            return "El iPhone no pudo agregarlo."
         }
         Task { await refresh() }
-        guard let due else { return "Added \u{201C}\(title)\u{201D} to Reminders." }
+        guard let due else { return "Agregado \u{201C}\(title)\u{201D} a Recordatorios." }
         let calendar = Calendar.current
-        let when = calendar.isDateInToday(due) ? "today" : calendar.isDateInTomorrow(due) ? "tomorrow"
+        let when = calendar.isDateInToday(due) ? "hoy" : calendar.isDateInTomorrow(due) ? "mañana"
             : due.formatted(.dateTime.weekday(.wide).day().month(.wide))
-        return "Added \u{201C}\(title)\u{201D}, \(when) at \(due.formatted(date: .omitted, time: .shortened))."
+        return "Agregado \u{201C}\(title)\u{201D}, \(when) a las \(due.formatted(date: .omitted, time: .shortened))."
     }
 
-    /// The title without "remind me to" and without the date, and the date.
+    /// The title without "remind me to" / "recuérdame" and without the date, and the date.
     nonisolated static func reminder(from text: String) -> (title: String, due: Date?) {
         var words = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        for start in ["remind me to ", "remind me ", "remember to ", "don't forget to "]
-        where words.lowercased().hasPrefix(start) {
+        for start in [
+            "remind me to ", "remind me ", "remember to ", "don't forget to ",
+            "recuérdame ", "recuerdame ", "recordarme ", "no olvidar ", "no olvides "
+        ] where words.lowercased().hasPrefix(start) {
             words = String(words.dropFirst(start.count))
             break
         }
@@ -119,7 +121,7 @@ final class AgendaService: ObservableObject {
             if date < .now { due = Calendar.current.date(byAdding: .day, value: 1, to: date) }
         }
         var parts = words.split(separator: " ").map(String.init)
-        let joining: Set<String> = ["at", "on", "by", "in", "for", "this"]
+        let joining: Set<String> = ["at", "on", "by", "in", "for", "this", "a", "las", "el", "en", "para", "este"]
         while let last = parts.last, joining.contains(last.lowercased()) { parts.removeLast() }
         var title = parts.joined(separator: " ").trimmingCharacters(in: .punctuationCharacters.union(.whitespaces))
         if let first = title.first { title = first.uppercased() + title.dropFirst() }

@@ -31,7 +31,7 @@ struct WatchDisplayView: View {
             if display.int("bright") != nil {
                 Section {
                     if let auto = display.bool("auto") {
-                        Toggle("Auto Brightness", isOn: bool("auto", auto))
+                        Toggle("Brillo automático", isOn: bool("auto", auto))
                     }
                     if let level = display.int("bright") {
                         HStack {
@@ -45,27 +45,27 @@ struct WatchDisplayView: View {
                             }
                             Image(systemName: "sun.max").foregroundStyle(.secondary)
                         }
-                        .accessibilityLabel("Brightness")
+                        .accessibilityLabel("Brillo")
                     }
                 } header: {
-                    Text("Brightness")
+                    Text("Brillo")
                 } footer: {
-                    if display.bool("auto") == true { Text("Moving the slider turns Auto Brightness off.") }
+                    if display.bool("auto") == true { Text("Mover el deslizador apaga el brillo automático.") }
                 }
             }
 
             Section {
                 if let aod = display.bool("aod") {
-                    Toggle("Always On Display", isOn: bool("aod", aod))
+                    Toggle("Pantalla siempre activa", isOn: bool("aod", aod))
                 }
                 if let raise = display.bool("raise") {
-                    Toggle("Raise Wrist to Wake", isOn: bool("raise", raise))
+                    Toggle("Levantar muñeca para activar", isOn: bool("raise", raise))
                 }
                 if let tap = display.bool("tap") {
-                    Toggle("Touch Screen to Wake", isOn: bool("tap", tap))
+                    Toggle("Tocar pantalla para activar", isOn: bool("tap", tap))
                 }
                 if let timeout = display.int("timeout") {
-                    Picker("Screen Timeout", selection: Binding(
+                    Picker("Tiempo de espera", selection: Binding(
                         get: { Self.timeouts.contains(timeout) ? timeout : Self.timeouts.min { abs($0 - timeout) < abs($1 - timeout) }! },
                         set: { companion.setWatch("timeout", $0) }
                     )) {
@@ -73,27 +73,27 @@ struct WatchDisplayView: View {
                     }
                 }
                 if let touch = display.bool("touch") {
-                    Toggle("Touch Sensitivity", isOn: bool("touch", touch))
+                    Toggle("Sensibilidad táctil", isOn: bool("touch", touch))
                 }
                 if let noIcon = display.bool("noIcon") {
-                    Toggle("Hide \u{201C}No Phone\u{201D} Icon", isOn: bool("noIcon", noIcon))
+                    Toggle("Ocultar ícono \u{201C}Sin teléfono\u{201D}", isOn: bool("noIcon", noIcon))
                 }
             } header: {
-                Text("Screen")
+                Text("Pantalla")
             } footer: {
                 if display.bool("aod") == nil, display.int("bright") != nil || display.string("ring") != nil {
-                    Text("To change Always On Display and wake from here, run install-watch.ps1 once more with the watch on Wi-Fi debugging.")
+                    Text("Para cambiar Pantalla siempre activa y activación desde aquí, se requiere permiso WRITE_SECURE_SETTINGS en el reloj.")
                 } else {
-                    Text("Touch Sensitivity makes the screen work with gloves. The \u{201C}No Phone\u{201D} icon is Samsung's: it shows when the watch has no Android phone, even while the iPhone is connected.")
+                    Text("Sensibilidad táctil permite usar la pantalla con guantes. El ícono \u{201C}Sin teléfono\u{201D} es de Samsung cuando no hay Android conectado.")
                 }
             }
 
             if let ring = display.string("ring") {
-                Section("Sound") {
-                    Picker("Sound Mode", selection: Binding(get: { ring }, set: { companion.setWatch("ring", $0) })) {
-                        Text("Sound").tag("sound")
-                        Text("Vibrate").tag("vibrate")
-                        Text("Mute").tag("mute")
+                Section("Sonido") {
+                    Picker("Modo de sonido", selection: Binding(get: { ring }, set: { companion.setWatch("ring", $0) })) {
+                        Text("Sonido").tag("sound")
+                        Text("Vibrar").tag("vibrate")
+                        Text("Silencio").tag("mute")
                     }
                     .pickerStyle(.segmented)
                 }
@@ -101,13 +101,13 @@ struct WatchDisplayView: View {
 
             if display.isEmpty {
                 ContentUnavailableView(
-                    "Watch Not Connected", systemImage: "applewatch.slash",
-                    description: Text("The watch's settings show up here when it's connected.")
+                    "Reloj desconectado", systemImage: "applewatch.slash",
+                    description: Text("Los ajustes del reloj aparecerán aquí cuando se conecte.")
                 )
             }
         }
         .disabled(!link.canTalk)
-        .navigationTitle("Display & Sound")
+        .navigationTitle("Pantalla y sonido")
     }
 
     private func bool(_ key: String, _ value: Bool) -> Binding<Bool> {
@@ -115,6 +115,6 @@ struct WatchDisplayView: View {
     }
 
     private static func label(_ seconds: Int) -> String {
-        seconds < 60 ? "\(seconds) seconds" : seconds == 60 ? "1 minute" : "\(seconds / 60) minutes"
+        seconds < 60 ? "\(seconds) segundos" : seconds == 60 ? "1 minuto" : "\(seconds / 60) minutos"
     }
 }

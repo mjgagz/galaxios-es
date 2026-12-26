@@ -9,11 +9,11 @@ struct RootView: View {
     var body: some View {
         TabView {
             HomeView()
-                .tabItem { Label("Summary", systemImage: "heart.text.square.fill") }
+                .tabItem { Label("Resumen", systemImage: "heart.text.square.fill") }
             WorkoutsView()
-                .tabItem { Label("Workouts", systemImage: "figure.run") }
+                .tabItem { Label("Entrenos", systemImage: "figure.run") }
             ControlsView()
-                .tabItem { Label("Watch", systemImage: "applewatch") }
+                .tabItem { Label("Reloj", systemImage: "applewatch") }
         }
         .fullScreenCover(isPresented: $companion.showsCamera) {
             RemoteCameraView(camera: companion.camera) { companion.showsCamera = false }
@@ -38,9 +38,9 @@ private struct FindingBanner: View {
         if finder.isRinging {
             HStack(spacing: 12) {
                 Image(systemName: "iphone.radiowaves.left.and.right").font(.title2)
-                Text("Found Your iPhone?").font(.headline)
+                Text("¿Encontraste tu iPhone?").font(.headline)
                 Spacer()
-                Button("Stop") { finder.stop() }.buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
+                Button("Detener") { finder.stop() }.buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
             }
             .padding(14)
             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
@@ -64,34 +64,34 @@ struct ControlsView: View {
                         companion.findWatch(!companion.isWatchRinging)
                     } label: {
                         IconLabel(
-                            companion.isWatchRinging ? "Stop Sound" : "Find My Watch",
+                            companion.isWatchRinging ? "Detener sonido" : "Buscar mi reloj",
                             symbol: "applewatch.radiowaves.left.and.right", color: .green
                         )
                     }
                     Toggle(isOn: doNotDisturb) {
-                        IconLabel("Do Not Disturb on Watch", symbol: "moon.fill", color: .indigo)
+                        IconLabel("No molestar en el reloj", symbol: "moon.fill", color: .indigo)
                     }
                     .disabled(!companion.canSetDoNotDisturb)
                     Button { companion.showsCamera = true } label: {
-                        IconLabel("Camera for Watch", symbol: "camera.fill", color: .gray)
+                        IconLabel("Cámara para el reloj", symbol: "camera.fill", color: .gray)
                     }
                     // Only with Galaxios Health on the watch, which isn't in the public release
                     if companion.hasHealthApp || !companion.readings.history.isEmpty {
                         NavigationLink { MeasureView(readings: companion.readings) } label: {
-                            IconLabel("Measure on Watch", symbol: "heart.text.square.fill", color: .pink)
+                            IconLabel("Medir en el reloj", symbol: "heart.text.square.fill", color: .pink)
                         }
                     }
                     NavigationLink { WatchDisplayView() } label: {
-                        IconLabel("Display & Sound", symbol: "sun.max.fill", color: .blue)
+                        IconLabel("Pantalla y sonido", symbol: "sun.max.fill", color: .blue)
                     }
                     NavigationLink { WatchAlarmsView() } label: {
-                        IconLabel("Alarms on Watch", symbol: "alarm.fill", color: .orange)
+                        IconLabel("Alarmas en el reloj", symbol: "alarm.fill", color: .orange)
                     }
                     NavigationLink { WatchAppsView(apps: companion.watchApps) } label: {
-                        IconLabel("Apps on Watch", symbol: "square.grid.2x2.fill", color: .gray)
+                        IconLabel("Apps en el reloj", symbol: "square.grid.2x2.fill", color: .gray)
                     }
                     NavigationLink { MusicToWatchView(music: companion.music) } label: {
-                        IconLabel("Music to Watch", symbol: "music.note", color: .red)
+                        IconLabel("Música al reloj", symbol: "music.note", color: .red)
                     }
                 } footer: { Text(controlsNote) }
                 .disabled(!link.canTalk)
@@ -99,9 +99,9 @@ struct ControlsView: View {
                 Section {
                     NavigationLink { WatchPlaceView(place: link.place) } label: {
                         LabeledContent {
-                            if link.place.isLeftBehind { Text("Left Behind").foregroundStyle(.orange) }
+                            if link.place.isLeftBehind { Text("Olvidado").foregroundStyle(.orange) }
                         } label: {
-                            IconLabel("Where You Left It", symbol: "mappin.and.ellipse", color: .orange)
+                            IconLabel("Dónde lo dejaste", symbol: "mappin.and.ellipse", color: .orange)
                         }
                     }
                 }
@@ -110,38 +110,38 @@ struct ControlsView: View {
                     WeatherRow(weather: companion.weather)
                     AgendaRow(agenda: companion.agenda)
                 } header: {
-                    Text("Show on Watch")
+                    Text("Mostrar en el reloj")
                 } footer: {
-                    Text("Weather sends your approximate location to Open-Meteo.com. Calendar and Reminders only go to your watch.")
+                    Text("Clima envía tu ubicación aproximada a Open-Meteo.com. Calendario y Recordatorios solo van a tu reloj.")
                 }
 
                 Section {
                     NavigationLink { ShortcutsEditor(shortcuts: companion.shortcuts) } label: {
-                        IconLabel("Shortcuts on Watch", symbol: "bolt.fill", color: .purple)
+                        IconLabel("Atajos en el reloj", symbol: "bolt.fill", color: .purple)
                     }
                 } footer: {
-                    Text("Run your shortcuts from the watch.")
+                    Text("Ejecuta tus atajos desde el reloj.")
                 }
 
                 FaithSection(faith: companion.faith)
 
                 Section {
                     Stepper(value: $companion.stepGoal, in: 1000...50_000, step: 500) {
-                        LabeledContent("Daily Steps", value: companion.stepGoal.formatted())
+                        LabeledContent("Pasos diarios", value: companion.stepGoal.formatted())
                     }
                 } header: {
-                    Text("Goal")
+                    Text("Meta")
                 }
 
                 Section {
                     Toggle(isOn: $companion.batteryAlerts) {
-                        IconLabel("Watch Battery", symbol: "battery.25percent", color: .green)
+                        IconLabel("Batería del reloj", symbol: "battery.25percent", color: .green)
                     }
                     Toggle(isOn: $companion.goalAlerts) {
-                        IconLabel("Step Goal", symbol: "figure.walk", color: .pink)
+                        IconLabel("Meta de pasos", symbol: "figure.walk", color: .pink)
                     }
                     if !alertsAllowed {
-                        Button("Allow Notifications") {
+                        Button("Permitir notificaciones") {
                             Task {
                                 if await !Alerts.ask(), let url = URL(string: UIApplication.openNotificationSettingsURLString) {
                                     await UIApplication.shared.open(url)
@@ -151,33 +151,33 @@ struct ControlsView: View {
                         }
                     }
                 } header: {
-                    Text("Alerts")
+                    Text("Alertas")
                 } footer: {
                     Text(alertsAllowed
-                        ? "When the watch's battery is low or full, and when you reach your goal."
-                        : "Notifications are off for Galaxios. Find iPhone and the camera need them too.")
+                        ? "Cuando la batería del reloj esté baja o llena, y cuando cumplas tu meta."
+                        : "Las notificaciones de Galaxios están desactivadas. Buscar iPhone y la cámara también las necesitan.")
                 }
 
                 Section {
                     Stepper(value: $companion.maxHeartRate, in: 140...220) {
-                        LabeledContent("Maximum Heart Rate", value: "\(companion.maxHeartRate) BPM")
+                        LabeledContent("Frecuencia máxima", value: "\(companion.maxHeartRate) BPM")
                     }
                 } header: {
-                    Text("Heart Rate Zones")
+                    Text("Zonas cardíacas")
                 } footer: {
-                    Text("A common estimate is 220 minus your age.")
+                    Text("Una estimación común es 220 menos tu edad.")
                 }
 
                 Section {
                     NavigationLink { WatchDetailsView() } label: {
-                        IconLabel("About \(link.watch?.name ?? "Your Watch")", symbol: "info", color: .blue)
+                        IconLabel("Acerca de \(link.watch?.name ?? "tu reloj")", symbol: "info", color: .blue)
                     }
                     ExportRow()
                 } footer: {
-                    Text("Workouts as GPX files, and the last 30 days of health data as a table.")
+                    Text("Entrenamientos en archivos GPX y los últimos 30 días de datos de salud en tabla.")
                 }
             }
-            .navigationTitle("Watch")
+            .navigationTitle("Reloj")
             .task { alertsAllowed = await Alerts.areAllowed() }
         }
     }
@@ -187,12 +187,12 @@ struct ControlsView: View {
     }
 
     private var controlsNote: String {
-        if link.link != .connected { return "Your watch isn't connected right now." }
-        if !link.canTalk { return "Update Galaxios on your watch to use these." }
+        if link.link != .connected { return "Tu reloj no está conectado en este momento." }
+        if !link.canTalk { return "Actualiza Galaxios en tu reloj para usar esto." }
         if !companion.canSetDoNotDisturb {
-            return "For Do Not Disturb, run install-watch.ps1 again, or allow Galaxios under Do Not Disturb access on the watch."
+            return "Para usar No molestar, permite el acceso de No molestar a Galaxios en el reloj."
         }
-        return "To silence the watch with your iPhone, add the Galaxy Watch filter to a Focus in Settings."
+        return "Para silenciar el reloj junto con tu iPhone, agrega el filtro Galaxy Watch a un Enfoque en Configuración."
     }
 }
 
@@ -223,16 +223,16 @@ private struct WeatherRow: View {
 
     var body: some View {
         Toggle(isOn: Binding(get: { weather.isOn }, set: { companion.setWeather($0) })) {
-            IconLabel("Weather", symbol: "cloud.sun.fill", color: .blue)
+            IconLabel("Clima", symbol: "cloud.sun.fill", color: .blue)
             if let note { Text(note).font(.footnote).foregroundStyle(.secondary) }
         }
     }
 
     private var note: String? {
         switch weather.problem {
-        case .notAllowed: "Allow location for Galaxios in Settings."
-        case .noLocation: "Your location isn't known yet."
-        case .noConnection: "The forecast couldn't be loaded."
+        case .notAllowed: "Permite la ubicación para Galaxios en Configuración."
+        case .noLocation: "Tu ubicación aún no se conoce."
+        case .noConnection: "No se pudo cargar el pronóstico."
         case nil: nil
         }
     }
@@ -244,9 +244,9 @@ private struct AgendaRow: View {
 
     var body: some View {
         Toggle(isOn: Binding(get: { agenda.isOn }, set: { on in Task { await companion.setAgenda(on) } })) {
-            IconLabel("Calendar and Reminders", symbol: "calendar", color: .red)
+            IconLabel("Calendario y Recordatorios", symbol: "calendar", color: .red)
             if agenda.isDenied {
-                Text("Allow calendars for Galaxios in Settings.").font(.footnote).foregroundStyle(.secondary)
+                Text("Permite calendarios para Galaxios en Configuración.").font(.footnote).foregroundStyle(.secondary)
             }
         }
     }
@@ -259,38 +259,38 @@ private struct FaithSection: View {
     var body: some View {
         Section {
             Toggle(isOn: Binding(get: { faith.settings.verseOn }, set: { faith.setVerse($0) })) {
-                IconLabel("Verse of the Day", symbol: "book.closed.fill", color: .teal)
+                IconLabel("Verso del día", symbol: "book.closed.fill", color: .teal)
             }
             Toggle(isOn: Binding(get: { faith.settings.prayersOn }, set: { faith.setPrayers($0) })) {
-                IconLabel("Prayer Times", symbol: "moon.stars.fill", color: .indigo)
+                IconLabel("Horarios de oración", symbol: "moon.stars.fill", color: .indigo)
                 if faith.locationDenied {
-                    Text("Allow location for Galaxios in Settings.").font(.footnote).foregroundStyle(.secondary)
+                    Text("Permite la ubicación para Galaxios en Configuración.").font(.footnote).foregroundStyle(.secondary)
                 }
             }
             if faith.settings.prayersOn {
-                Picker("Method", selection: Binding(get: { faith.settings.method }, set: { faith.setMethod($0) })) {
+                Picker("Método", selection: Binding(get: { faith.settings.method }, set: { faith.setMethod($0) })) {
                     ForEach(PrayerMethod.allCases) { Text($0.name).tag($0) }
                 }
-                Toggle("Later Asr (Hanafi)", isOn: Binding(get: { faith.settings.laterAsr }, set: { faith.setLaterAsr($0) }))
+                Toggle("Asr tardío (Hanafi)", isOn: Binding(get: { faith.settings.laterAsr }, set: { faith.setLaterAsr($0) }))
                 if let day = PrayerDay(on: .now, settings: faith.settings) {
                     ForEach(day.times, id: \.self) { time in
                         LabeledContent(time.name.title, value: time.date.formatted(date: .omitted, time: .shortened))
                     }
                 } else {
-                    Text("Finding where you are…").foregroundStyle(.secondary)
+                    Text("Buscando tu ubicación…").foregroundStyle(.secondary)
                 }
             }
         } header: {
-            Text("Islamic")
+            Text("Islámico")
         } footer: {
             Text(footer)
         }
     }
 
     private var footer: String {
-        var text = "Off unless you turn them on. The verse, in Arabic and English, shows on your watch and in the Verse widget; it comes from AlQuran Cloud. "
-        text += "Prayer times are worked out on this iPhone, for the Prayer Times widget"
-        if !faith.settings.place.isEmpty { text += ", in \(faith.settings.place)" }
+        var text = "Desactivado a menos que lo enciendas. El verso (en árabe e inglés) aparece en el reloj y en el widget; proviene de AlQuran Cloud. "
+        text += "Los horarios de oración se calculan en este iPhone para el widget"
+        if !faith.settings.place.isEmpty { text += ", en \(faith.settings.place)" }
         return text + "."
     }
 }
@@ -309,16 +309,16 @@ private struct ShortcutsEditor: View {
                 .onDelete { shortcuts.names.remove(atOffsets: $0) }
                 .onMove { shortcuts.names.move(fromOffsets: $0, toOffset: $1) }
                 HStack {
-                    TextField("Shortcut Name", text: $name)
+                    TextField("Nombre del atajo", text: $name)
                         .submitLabel(.done)
                         .onSubmit(add)
-                    Button("Add", action: add).disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+                    Button("Agregar", action: add).disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             } footer: {
-                Text("Type each name exactly as it is in the Shortcuts app. A shortcut runs straight away while Galaxios is open; otherwise the iPhone shows a notification, and tapping it runs the shortcut.")
+                Text("Escribe cada nombre exactamente como aparece en la app Atajos. Se ejecuta al instante si Galaxios está abierta; si no, el iPhone muestra una notificación para ejecutarlo.")
             }
         }
-        .navigationTitle("Shortcuts on Watch")
+        .navigationTitle("Atajos en el reloj")
         .toolbar { EditButton() }
     }
 

@@ -109,7 +109,7 @@ class NotificationRenderer(
                 .setSmallIcon(NotificationIcons.iconForCategory(event.categoryId))
                 .setContentTitle(event.categoryName)
                 .setSilent(event.isSilent)
-                .setContentText("Open your phone to read it")
+                .setContentText("Abre tu teléfono para leerla")
                 .setAutoCancel(true)
 
             builder.priority = NotificationCompat.PRIORITY_HIGH
@@ -282,7 +282,7 @@ class NotificationRenderer(
         }
 
         // MessagingStyle needs a "you"; iPhone notifications only ever contain incoming messages
-        val style = NotificationCompat.MessagingStyle(Person.Builder().setName("You").build())
+        val style = NotificationCompat.MessagingStyle(Person.Builder().setName("Tú").build())
         conversation.title?.let {
             style.setConversationTitle(it)
             style.setGroupConversation(true)
@@ -394,7 +394,7 @@ class NotificationRenderer(
         negativeUids: List<UInt>
     ) {
         if (event.hasPositiveAction) {
-            val label = attrs.positiveActionLabel ?: "Accept"
+            val label = attrs.positiveActionLabel ?: "Aceptar"
             val intent = createActionIntent(
                 notifId, "positive", positiveUids, AncsConstants.ACTION_POSITIVE
             )
@@ -404,7 +404,7 @@ class NotificationRenderer(
         }
 
         if (event.hasNegativeAction) {
-            val label = attrs.negativeActionLabel ?: "Dismiss"
+            val label = attrs.negativeActionLabel ?: "Descartar"
             val intent = createActionIntent(
                 notifId, "negative", negativeUids, AncsConstants.ACTION_NEGATIVE
             )
@@ -444,9 +444,9 @@ class NotificationRenderer(
         return when {
             // For calls, use category name as prefix
             event.categoryId == AncsConstants.CATEGORY_INCOMING_CALL ->
-                "Incoming Call: ${title ?: "Unknown"}"
+                "Llamada entrante: ${title ?: "Desconocido"}"
             event.categoryId == AncsConstants.CATEGORY_MISSED_CALL ->
-                "Missed Call: ${title ?: "Unknown"}"
+                "Llamada perdida: ${title ?: "Desconocido"}"
             // For other notifications, use app name + title
             !title.isNullOrEmpty() && !subtitle.isNullOrEmpty() ->
                 "$title - $subtitle"

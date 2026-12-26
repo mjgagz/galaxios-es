@@ -7,16 +7,16 @@ import WidgetKit
 enum VerseStyle: String, AppEnum {
     case calligraphy, classic, minimal
 
-    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Style"
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Estilo"
     static var caseDisplayRepresentations: [VerseStyle: DisplayRepresentation] = [
-        .calligraphy: "Calligraphy", .classic: "Arabic and English", .minimal: "English"
+        .calligraphy: "Caligrafía", .classic: "Árabe e inglés", .minimal: "Inglés"
     ]
 }
 
 enum VerseScript: String, AppEnum {
     case mishafi, farah, naskh
 
-    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Script"
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Escritura"
     static var caseDisplayRepresentations: [VerseScript: DisplayRepresentation] = [
         .mishafi: "Mishafi", .farah: "Farah", .naskh: "Naskh"
     ]
@@ -34,19 +34,19 @@ enum VerseScript: String, AppEnum {
 enum VerseColors: String, AppEnum {
     case emerald, night, sand, system
 
-    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Colours"
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Colores"
     static var caseDisplayRepresentations: [VerseColors: DisplayRepresentation] = [
-        .emerald: "Emerald and Gold", .night: "Night", .sand: "Sand", .system: "Light or Dark"
+        .emerald: "Esmeralda y oro", .night: "Noche", .sand: "Arena", .system: "Claro u oscuro"
     ]
 }
 
 struct VerseWidgetIntent: WidgetConfigurationIntent {
-    static var title: LocalizedStringResource = "Verse of the Day"
-    static var description = IntentDescription("A verse from the Quran, new each day.")
+    static var title: LocalizedStringResource = "Verso del día"
+    static var description = IntentDescription("Un verso del Corán, nuevo cada día.")
 
-    @Parameter(title: "Style", default: .calligraphy) var style: VerseStyle
-    @Parameter(title: "Script", default: .mishafi) var script: VerseScript
-    @Parameter(title: "Colours", default: .emerald) var colors: VerseColors
+    @Parameter(title: "Estilo", default: .calligraphy) var style: VerseStyle
+    @Parameter(title: "Escritura", default: .mishafi) var script: VerseScript
+    @Parameter(title: "Colores", default: .emerald) var colors: VerseColors
 }
 
 struct VerseEntry: TimelineEntry {
@@ -106,7 +106,7 @@ struct VerseWidgetView: View {
         if let verse = entry.verse {
             content(verse)
         } else {
-            TurnOnView(feature: "Verse of the Day", symbol: "book.closed.fill")
+            TurnOnView(feature: "Verso del día", symbol: "book.closed.fill")
         }
     }
 
@@ -213,8 +213,8 @@ struct VerseWidget: Widget {
                 .environment(\.colorScheme, entry.configuration.colors.scheme ?? .light)
                 .containerBackground(for: .widget) { VerseBackground(colors: entry.configuration.colors) }
         }
-        .configurationDisplayName("Verse of the Day")
-        .description("A verse from the Quran each day, in calligraphy, Arabic and English, or English. Turn it on in Galaxios first.")
+        .configurationDisplayName("Verso del día")
+        .description("Un verso del Corán cada día, en caligrafía, árabe e inglés, o inglés. Actívalo primero en Galaxios.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular, .accessoryInline])
     }
 }
@@ -286,9 +286,9 @@ struct PrayerWidgetView: View {
         if let next = entry.next {
             content(next)
         } else if !entry.settings.prayersOn {
-            TurnOnView(feature: "Prayer Times", symbol: "moon.stars.fill")
+            TurnOnView(feature: "Horarios de oración", symbol: "moon.stars.fill")
         } else {
-            Text("Open Galaxios to find where you are.").font(.footnote).multilineTextAlignment(.center)
+            Text("Abre Galaxios para conocer tu ubicación.").font(.footnote).multilineTextAlignment(.center)
         }
     }
 
@@ -363,7 +363,7 @@ struct PrayerWidgetView: View {
         let rows = (entry.today?.times ?? []).filter { large || $0.name.isPrayer }
         return VStack(alignment: .leading, spacing: large ? 8 : 6) {
             HStack(alignment: .firstTextBaseline) {
-                Text("\(next.name.title) in").font(.system(size: 14, weight: .semibold))
+                Text("\(next.name.title) en").font(.system(size: 14, weight: .semibold))
                 Text(timerInterval: entry.date...next.date, countsDown: true)
                     .font(.system(size: 14, weight: .semibold, design: .rounded)).monospacedDigit()
                     .foregroundStyle(Color(red: 0.93, green: 0.82, blue: 0.55))
@@ -420,8 +420,8 @@ struct PrayerWidget: Widget {
                     )
                 }
         }
-        .configurationDisplayName("Prayer Times")
-        .description("The next prayer and today's times, worked out on your iPhone. Turn it on in Galaxios first.")
+        .configurationDisplayName("Horarios de oración")
+        .description("La próxima oración y los horarios de hoy, calculados en tu iPhone. Actívalo primero en Galaxios.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
 }
@@ -433,17 +433,17 @@ private struct TurnOnView: View {
 
     var body: some View {
         switch family {
-        case .accessoryInline: Label("Turn on in Galaxios", systemImage: symbol)
+        case .accessoryInline: Label("Actívalo en Galaxios", systemImage: symbol)
         case .accessoryCircular: Image(systemName: symbol).font(.title2)
         case .accessoryRectangular:
             VStack(alignment: .leading) {
                 Label(feature, systemImage: symbol).font(.headline)
-                Text("Turn it on in Galaxios").font(.caption)
+                Text("Actívalo en Galaxios").font(.caption)
             }
         default:
             VStack(spacing: 6) {
                 Image(systemName: symbol).font(.title2)
-                Text("Turn on \(feature) in Galaxios, under Watch > Islamic.")
+                Text("Activa \(feature) en Galaxios, en Reloj › Islámico.")
                     .font(.footnote).multilineTextAlignment(.center)
             }
             .padding()

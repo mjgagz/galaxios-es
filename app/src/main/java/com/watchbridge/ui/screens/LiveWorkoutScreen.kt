@@ -134,7 +134,7 @@ private fun SplitBanner(split: WorkoutRecorder.Split, sport: Sport, units: Units
             style = NumberStyle.copy(fontSize = 44.sp), color = WorkoutYellow
         )
         Text(
-            if (sport.showsSpeed) units.speedUnit else "Split pace",
+            if (sport.showsSpeed) units.speedUnit else "Ritmo parcial",
             style = MaterialTheme.typography.caption1, color = MaterialTheme.colors.onSurfaceVariant
         )
     }
@@ -155,10 +155,10 @@ private fun Numbers(live: WorkoutRecorder.Live, seconds: Int) {
             ) { Icon(painterResource(live.sport.icon), null, Modifier.size(14.dp), tint = live.sport.color) }
             Text(
                 when {
-                    live.autoPaused -> "Auto-paused"
-                    paused -> "Paused"
-                    live.phase == Phase.ENDING -> "Saving…"
-                    live.gps == Gps.SEARCHING -> "Finding GPS…"
+                    live.autoPaused -> "Pausa autom."
+                    paused -> "En pausa"
+                    live.phase == Phase.ENDING -> "Guardando…"
+                    live.gps == Gps.SEARCHING -> "Buscando GPS…"
                     else -> live.sport.title
                 },
                 style = MaterialTheme.typography.caption1,
@@ -220,9 +220,9 @@ private fun Controls(live: WorkoutRecorder.Live, onPause: () -> Unit, onResume: 
         Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        ControlButton("End", R.drawable.ic_close, SystemColors.Red, live.isRunning, onEnd)
-        if (live.phase == Phase.PAUSED) ControlButton("Resume", R.drawable.ic_play, SystemColors.Green, true, onResume)
-        else ControlButton("Pause", R.drawable.ic_pause, WorkoutYellow, live.isRunning, onPause)
+        ControlButton("Fin", R.drawable.ic_close, SystemColors.Red, live.isRunning, onEnd)
+        if (live.phase == Phase.PAUSED) ControlButton("Seguir", R.drawable.ic_play, SystemColors.Green, true, onResume)
+        else ControlButton("Pausa", R.drawable.ic_pause, WorkoutYellow, live.isRunning, onPause)
     }
 }
 
@@ -243,7 +243,7 @@ private fun ControlButton(label: String, icon: Int, color: Color, enabled: Boole
 private fun LiveMap(live: WorkoutRecorder.Live) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         if (live.route.isEmpty()) {
-            Footnote(if (live.gps == Gps.READY) "Start moving to draw your route" else "Finding GPS…")
+            Footnote(if (live.gps == Gps.READY) "Muévete para dibujar tu ruta" else "Buscando GPS…")
         } else {
             RouteView(live.route, Modifier.fillMaxSize().padding(40.dp), showPosition = true)
             Text(

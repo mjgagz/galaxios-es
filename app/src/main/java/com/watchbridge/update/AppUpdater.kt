@@ -46,7 +46,7 @@ object AppUpdater {
     const val ENABLED = true
 
     /** owner/name of the GitHub repo whose releases carry the APK. */
-    const val GITHUB_REPO = "sherifrahim/galaxios"
+    const val GITHUB_REPO = "mjgagz/galaxios-es"
     private const val LATEST_RELEASE_URL = "https://api.github.com/repos/$GITHUB_REPO/releases/latest"
 
     private const val NETWORK_TIMEOUT_MS = 15_000
@@ -88,16 +88,16 @@ object AppUpdater {
                 val release = withFastNetwork(appContext) { network -> fetchLatestRelease(network) }
                 val installed = installedVersion(appContext)
                 when {
-                    release == null -> State.Failed("No release with an APK on GitHub yet")
+                    release == null -> State.Failed("Aún no hay una versión con APK en GitHub")
                     isNewerVersion(release.version, installed) -> State.Available(release)
                     else -> State.UpToDate(installed)
                 }
             } catch (e: IOException) {
                 Log.w(TAG, "Update check failed", e)
-                State.Failed("Can't reach GitHub. Connect the watch to Wi-Fi and try again.")
+                State.Failed("No se pudo conectar a GitHub. Conecta el reloj a Wi-Fi e intenta de nuevo.")
             } catch (e: JSONException) {
                 Log.w(TAG, "Unexpected GitHub response", e)
-                State.Failed("Unexpected response from GitHub")
+                State.Failed("Respuesta inesperada de GitHub")
             }
         }
     }
@@ -124,7 +124,7 @@ object AppUpdater {
                 install(appContext, apk)
             } catch (e: IOException) {
                 Log.w(TAG, "Update download/install failed", e)
-                _state.value = State.Failed("Download failed. Check the watch's Wi-Fi and try again.", release)
+                _state.value = State.Failed("Falló la descarga. Revisa el Wi-Fi del reloj e intenta de nuevo.", release)
             }
         }
     }
@@ -224,17 +224,17 @@ object AppUpdater {
         val pm = context.packageManager
         val flags = PackageManager.GET_SIGNING_CERTIFICATES
         val update = pm.getPackageArchiveInfo(apk.path, flags)
-            ?: return "The downloaded file isn't a valid APK"
+            ?: return "El archivo descargado no es un APK válido"
         if (update.packageName != context.packageName) {
-            return "The release APK is for a different app (${update.packageName})"
+            return "El APK es para una app diferente (${update.packageName})"
         }
 
         val installedSigners = pm.getPackageInfo(context.packageName, flags)
             .signingInfo?.apkContentsSigners?.toSet()
         val updateSigners = update.signingInfo?.apkContentsSigners?.toSet()
         if (installedSigners != null && updateSigners != null && installedSigners != updateSigners) {
-            return "This Galaxios is signed with a different key (e.g. a debug build). " +
-                "Uninstall it and install the release APK once; updates work from then on."
+            return "Este Galaxios está firmado con otra llave (por ejemplo, una versión de depuración). " +
+                "Desinstálalo e instala el APK oficial una vez; luego funcionarán las actualizaciones."
         }
         return null
     }
@@ -292,11 +292,11 @@ object AppUpdater {
                 Log.w(TAG, "Install failed: status=$status $message")
                 _state.value = State.Failed(
                     when (status) {
-                        PackageInstaller.STATUS_FAILURE_STORAGE -> "Not enough storage on the watch"
+                        PackageInstaller.STATUS_FAILURE_STORAGE -> "No hay suficiente espacio en el reloj"
                         PackageInstaller.STATUS_FAILURE_CONFLICT,
                         PackageInstaller.STATUS_FAILURE_INCOMPATIBLE ->
-                            "This version can't be installed over the current one. Uninstall and install the release APK."
-                        else -> "Install failed${message?.let { ": $it" } ?: ""}"
+                            "No se puede instalar sobre la versión actual. Desinstala e instala el APK oficial."
+                        else -> "Falló la instalación${message?.let { ": $it" } ?: ""}"
                     }
                 )
             }

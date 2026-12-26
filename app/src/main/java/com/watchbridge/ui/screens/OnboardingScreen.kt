@@ -30,18 +30,18 @@ fun OnboardingScreen(onComplete: () -> Unit) {
         item {
             Box(Modifier.padding(top = 4.dp)) { IconBadge(R.drawable.ic_galaxios, SystemColors.Blue, 52.dp) }
         }
-        item { Text("Welcome to\nGalaxios", style = MaterialTheme.typography.title2, textAlign = TextAlign.Center) }
-        item { Footnote("Your iPhone and your Galaxy Watch, together.") }
-        item { Feature(R.drawable.ic_notif_social, SystemColors.Green, "Notifications", "And calls, on your wrist") }
-        item { Feature(R.drawable.ic_health, SystemColors.Pink, "Health", "Into Apple Health") }
-        item { Feature(R.drawable.ic_run, SystemColors.Orange, "Workouts", "With map and splits") }
+        item { Text("Bienvenido a\nGalaxios", style = MaterialTheme.typography.title2, textAlign = TextAlign.Center) }
+        item { Footnote("Tu iPhone y tu Galaxy Watch, juntos.") }
+        item { Feature(R.drawable.ic_notif_social, SystemColors.Green, "Notificaciones", "Y llamadas en tu muñeca") }
+        item { Feature(R.drawable.ic_health, SystemColors.Pink, "Salud", "Directo a Apple Health") }
+        item { Feature(R.drawable.ic_run, SystemColors.Orange, "Entrenos", "Con mapa y parciales") }
         item {
-            Footnote("Allow Bluetooth when asked, then pair: this watch shows up as Galaxios in your iPhone's Bluetooth settings.")
+            Footnote("Permite Bluetooth cuando se te pida y vincula: este reloj aparece como Galaxios en Ajustes > Bluetooth de tu iPhone.")
         }
         item {
-            Footnote("No Android phone? After a reset, try this: tap the Wear icon on the welcome screen about 5 times, then hold it for 3 to 4 seconds to skip the phone setup.")
+            Footnote("¿Sin celular Android? Tras restablecer, toca el ícono de Wear unas 5 veces y mantenlo presionado de 3 a 4 segundos para saltar el asistente.")
         }
-        item { CapsuleButton("Get Started", onClick = onComplete) }
+        item { CapsuleButton("Comenzar", onClick = onComplete) }
     }
 }
 

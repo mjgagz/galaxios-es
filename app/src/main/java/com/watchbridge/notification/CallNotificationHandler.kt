@@ -61,7 +61,7 @@ class CallNotificationHandler(
         event: AncsNotificationEvent,
         attrs: AncsAttributeParser.NotificationAttributes?
     ) {
-        val callerName = attrs?.title ?: "Unknown Caller"
+        val callerName = attrs?.title ?: "Desconocido"
 
         // The watch's own phone app can only ring while the iPhone has the call link up
         if (WatchCalls.isEnabled(context) && CallLink.isUp(context)) {
@@ -146,7 +146,7 @@ class CallNotificationHandler(
         }
         notificationRenderer.wakeScreen()
 
-        val callerName = attrs?.title ?: "Active Call"
+        val callerName = attrs?.title ?: "Llamada activa"
         // The same call updated keeps its start; any other call starts at zero
         val showing = notificationManager.activeNotifications.any { it.id == ACTIVE_CALL_NOTIF_ID }
         if (!showing || activeSince == 0L) activeSince = System.currentTimeMillis()

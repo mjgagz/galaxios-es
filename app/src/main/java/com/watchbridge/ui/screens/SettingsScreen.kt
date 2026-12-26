@@ -38,7 +38,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 /** The pages of Settings: short lists instead of one long one. */
-private enum class Page(val title: String) { MAIN("Settings"), NOTIFICATIONS("Notifications"), APPS("Apps"), ALERTS("Alerts") }
+private enum class Page(val title: String) { MAIN("Ajustes"), NOTIFICATIONS("Notificaciones"), APPS("Apps"), ALERTS("Alertas") }
 
 @Composable
 fun SettingsScreen(settings: SettingsManager) {
@@ -104,34 +104,34 @@ private fun MainSettings(settings: SettingsManager, onOpen: (Page) -> Unit) {
 
     WatchList(Page.MAIN.title) {
         item {
-            NavigationRow("Notifications", R.drawable.ic_notif_other, SystemColors.Red) { onOpen(Page.NOTIFICATIONS) }
+            NavigationRow("Notificaciones", R.drawable.ic_notif_other, SystemColors.Red) { onOpen(Page.NOTIFICATIONS) }
         }
-        item { NavigationRow("Alerts", R.drawable.ic_flash, SystemColors.Orange) { onOpen(Page.ALERTS) } }
+        item { NavigationRow("Alertas", R.drawable.ic_flash, SystemColors.Orange) { onOpen(Page.ALERTS) } }
         item {
             SwitchRow(
-                "Calls on Watch", callsOnWatch && WatchCalls.hasPermissions(context),
-                "Talk on the watch when it's your iPhone's Bluetooth audio"
+                "Llamadas en el reloj", callsOnWatch && WatchCalls.hasPermissions(context),
+                "Habla desde el reloj usando el audio Bluetooth del iPhone"
             ) { enable ->
                 if (enable && !WatchCalls.hasPermissions(context)) callPermissionLauncher.launch(WatchCalls.PERMISSIONS)
                 else settings.setCallsOnWatch(enable)
             }
         }
         if (callsOnWatch) item {
-            Footnote("Connect the watch for call audio once: on your iPhone, Settings → Bluetooth → tap this watch")
+            Footnote("Conecta el audio de llamadas una vez: en tu iPhone, Ajustes → Bluetooth → toca este reloj")
         }
         item {
-            SwitchRow("iPhone on Tile", showPhoneInfo, "Its name and battery on the connection tile") {
+            SwitchRow("iPhone en tarjeta", showPhoneInfo, "Su nombre y batería en la tarjeta de conexión") {
                 settings.setShowPhoneInfo(it)
             }
         }
         if (WatchSettings.canWriteSecure(context)) item {
-            SwitchRow("Hide \u201CNo Phone\u201D Icon", hidesIcon, "Samsung shows it without an Android phone") { on ->
+            SwitchRow("Ocultar “Sin teléfono”", hidesIcon, "Samsung lo muestra sin teléfono Android") { on ->
                 hidesIcon = on
                 WatchSettings.setHidesDisconnectedIcon(context, on)
             }
         }
         item {
-            SwitchRow("Contacts on Watch", contactsOn, "Your iPhone's contacts in the watch's Contacts and Phone") { on ->
+            SwitchRow("Contactos en el reloj", contactsOn, "Tus contactos del iPhone en Contactos y Teléfono") { on ->
                 if (on && !WatchContacts.isAllowed(context)) contactsLauncher.launch(WatchContacts.permissions)
                 else {
                     contactsOn = on
@@ -140,7 +140,7 @@ private fun MainSettings(settings: SettingsManager, onOpen: (Page) -> Unit) {
             }
         }
         item {
-            SwitchRow("Calendar on Watch", calendarOn, "Your iPhone's next two weeks in the watch's Calendar") { on ->
+            SwitchRow("Calendario en el reloj", calendarOn, "Próximas dos semanas en el Calendario del reloj") { on ->
                 if (on && !WatchCalendar.isAllowed(context)) calendarLauncher.launch(WatchCalendar.permissions)
                 else {
                     calendarOn = on
@@ -151,7 +151,7 @@ private fun MainSettings(settings: SettingsManager, onOpen: (Page) -> Unit) {
         }
 
         if (AppUpdater.ENABLED) {
-            item { SectionHeader("Software Update") }
+            item { SectionHeader("Actualización") }
             item {
                 UpdateRow(
                     updateState, remember { AppUpdater.installedVersion(context) },
@@ -163,13 +163,13 @@ private fun MainSettings(settings: SettingsManager, onOpen: (Page) -> Unit) {
             (updateState as? AppUpdater.State.Failed)?.let { failed -> item { Footnote(failed.message) } }
             if (!canInstall) item {
                 NavigationRow(
-                    "Allow Updates", R.drawable.ic_install_apps, SystemColors.Blue, "So Galaxios can install them",
+                    "Permitir actualizaciones", R.drawable.ic_install_apps, SystemColors.Blue, "Para que Galaxios las instale",
                     onClick = openInstallSettings
                 )
             }
             if (showAdbHint && !canInstall) item {
                 Footnote(
-                    "This watch has no screen for it. Allow it once from a computer:\n" +
+                    "Este reloj no tiene pantalla para esto. Permítelo una vez desde una computadora:\n" +
                         AppUpdater.installPermissionAdbCommand(context)
                 )
             }
@@ -183,19 +183,19 @@ private fun AlertSettings(settings: SettingsManager) {
     val leftBehindAlert by settings.leftBehindAlert.collectAsState()
     WatchList(Page.ALERTS.title) {
         item {
-            SwitchRow("iPhone Battery", phoneBatteryAlert, "A tap on the wrist below 20%") {
+            SwitchRow("Batería del iPhone", phoneBatteryAlert, "Aviso al bajar del 20%") {
                 settings.setPhoneBatteryAlert(it)
             }
         }
         item {
-            SwitchRow("iPhone Left Behind", leftBehindAlert, "When it stays out of reach") {
+            SwitchRow("iPhone olvidado", leftBehindAlert, "Cuando queda fuera de alcance") {
                 settings.setLeftBehindAlert(it)
             }
         }
         item {
             val context = androidx.compose.ui.platform.LocalContext.current
             var morning by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(com.watchbridge.phone.Morning.isOn(context)) }
-            SwitchRow("Morning Summary", morning, "Weather, first event, sleep and a verse, when you wake") {
+            SwitchRow("Resumen matutino", morning, "Clima, primer evento, sueño y versículo al despertar") {
                 com.watchbridge.phone.Morning.setOn(context, it)
                 morning = it
             }
@@ -204,18 +204,18 @@ private fun AlertSettings(settings: SettingsManager) {
 }
 
 private val CATEGORIES = listOf(
-    AncsConstants.CATEGORY_INCOMING_CALL to "Incoming Calls",
-    AncsConstants.CATEGORY_MISSED_CALL to "Missed Calls",
-    AncsConstants.CATEGORY_VOICEMAIL to "Voicemail",
+    AncsConstants.CATEGORY_INCOMING_CALL to "Llamadas entrantes",
+    AncsConstants.CATEGORY_MISSED_CALL to "Llamadas perdidas",
+    AncsConstants.CATEGORY_VOICEMAIL to "Buzón de voz",
     AncsConstants.CATEGORY_SOCIAL to "Social",
-    AncsConstants.CATEGORY_SCHEDULE to "Schedule",
-    AncsConstants.CATEGORY_EMAIL to "Email",
-    AncsConstants.CATEGORY_NEWS to "News",
-    AncsConstants.CATEGORY_HEALTH_AND_FITNESS to "Health & Fitness",
-    AncsConstants.CATEGORY_BUSINESS_AND_FINANCE to "Business & Finance",
-    AncsConstants.CATEGORY_LOCATION to "Location",
-    AncsConstants.CATEGORY_ENTERTAINMENT to "Entertainment",
-    AncsConstants.CATEGORY_OTHER to "Other"
+    AncsConstants.CATEGORY_SCHEDULE to "Agenda",
+    AncsConstants.CATEGORY_EMAIL to "Correo",
+    AncsConstants.CATEGORY_NEWS to "Noticias",
+    AncsConstants.CATEGORY_HEALTH_AND_FITNESS to "Salud y deporte",
+    AncsConstants.CATEGORY_BUSINESS_AND_FINANCE to "Negocios y finanzas",
+    AncsConstants.CATEGORY_LOCATION to "Ubicación",
+    AncsConstants.CATEGORY_ENTERTAINMENT to "Entretenimiento",
+    AncsConstants.CATEGORY_OTHER to "Otros"
 )
 
 @Composable
@@ -230,24 +230,24 @@ private fun NotificationSettings(settings: SettingsManager, onApps: () -> Unit) 
         item {
             NavigationRow(
                 "Apps", R.drawable.ic_install_apps, SystemColors.Blue,
-                if (muted.isEmpty()) "All on" else "${muted.size} off", onApps
+                if (muted.isEmpty()) "Todas activas" else "${muted.size} silenciadas", onApps
             )
         }
         item {
-            SwitchRow("Vibration", vibration, "Calls always vibrate") { settings.setVibrationEnabled(it) }
+            SwitchRow("Vibración", vibration, "Las llamadas siempre vibran") { settings.setVibrationEnabled(it) }
         }
         item {
-            SwitchRow("Respect Do Not Disturb", respectDnd, "Only calls ring; the rest wait quietly") { settings.setRespectDnd(it) }
+            SwitchRow("Respetar No molestar", respectDnd, "Solo suenan llamadas; el resto queda en silencio") { settings.setRespectDnd(it) }
         }
         item {
-            SwitchRow("Show Silent Ones", showSilent, "Muted on the iPhone; no vibration") { settings.setShowSilent(it) }
+            SwitchRow("Mostrar silenciosas", showSilent, "Silenciadas en el iPhone; sin vibración") { settings.setShowSilent(it) }
         }
         item {
-            SwitchRow("Show Earlier Ones", showPreExisting, "All on the iPhone, not only those that came while away") {
+            SwitchRow("Mostrar anteriores", showPreExisting, "Todas las del iPhone, no solo las nuevas") {
                 settings.setShowPreExisting(it)
             }
         }
-        item { SectionHeader("Kinds") }
+        item { SectionHeader("Categorías") }
         items(CATEGORIES) { (category, name) ->
             SwitchRow(name, categories[category] ?: true, icon = NotificationIcons.iconForCategory(category)) {
                 settings.setCategoryEnabled(category, it)
@@ -263,7 +263,7 @@ private fun AppSettings(settings: SettingsManager) {
     val muted by settings.mutedApps.collectAsState()
     val apps = remember { AppNameResolver.knownApps(context) }
     WatchList(Page.APPS.title) {
-        if (apps.isEmpty()) item { Footnote("An app shows up here after its first notification.") }
+        if (apps.isEmpty()) item { Footnote("Cada app aparecerá aquí tras su primera notificación.") }
         items(apps) { (id, name) ->
             SwitchRow(name, id !in muted) { settings.setAppMuted(id, !it) }
         }
@@ -280,22 +280,22 @@ private fun UpdateRow(
 ) {
     // label, detail, and what tapping does (null = busy, not tappable)
     val (label, detail, onClick) = when (state) {
-        AppUpdater.State.Idle -> Triple("Check for Updates", "Version $installedVersion", onCheck)
-        AppUpdater.State.Checking -> Triple("Checking…", "Version $installedVersion", null)
-        is AppUpdater.State.UpToDate -> Triple("Up to Date", "Version $installedVersion", onCheck)
+        AppUpdater.State.Idle -> Triple("Buscar actualizaciones", "Versión $installedVersion", onCheck)
+        AppUpdater.State.Checking -> Triple("Buscando…", "Versión $installedVersion", null)
+        is AppUpdater.State.UpToDate -> Triple("Al día", "Versión $installedVersion", onCheck)
         is AppUpdater.State.Available -> Triple(
-            "Update to ${state.release.version}",
-            "${formatMegabytes(state.release.apkSizeBytes)} · tap to install",
+            "Actualizar a ${state.release.version}",
+            "${formatMegabytes(state.release.apkSizeBytes)} · toca para instalar",
             { onInstall(state.release) }
         )
         is AppUpdater.State.Downloading -> Triple(
-            "Downloading ${(state.progress * 100).roundToInt()}%", "Version ${state.release.version}", null
+            "Descargando ${(state.progress * 100).roundToInt()}%", "Versión ${state.release.version}", null
         )
-        AppUpdater.State.Installing -> Triple("Installing…", "Confirm on the next screen", null)
+        AppUpdater.State.Installing -> Triple("Instalando…", "Confirma en la siguiente pantalla", null)
         is AppUpdater.State.NeedsInstallPermission ->
-            Triple("Allow Updates", "Then the update continues", onAllowInstalls)
+            Triple("Permitir actualizaciones", "Luego continúa la instalación", onAllowInstalls)
         is AppUpdater.State.Failed -> Triple(
-            "Update Failed", "Tap to try again",
+            "Error al actualizar", "Toca para reintentar",
             state.release?.let { release -> { onInstall(release) } } ?: onCheck
         )
     }
@@ -306,4 +306,4 @@ private fun UpdateRow(
 }
 
 private fun formatMegabytes(bytes: Long): String =
-    if (bytes > 0) "%.1f MB".format(bytes / 1_048_576f) else "Unknown size"
+    if (bytes > 0) "%.1f MB".format(bytes / 1_048_576f) else "Tamaño desconocido"

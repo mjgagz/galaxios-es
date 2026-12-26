@@ -59,8 +59,8 @@ enum EcgPDF {
             )
         }
         var facts = [reading.date.formatted(date: .long, time: .shortened)]
-        if let hr = reading.value("hr") { facts.append("Heart rate about \(Int(hr)) bpm") }
-        facts.append("25 mm/s, 10 mm/mV, one lead")
+        if let hr = reading.value("hr") { facts.append("Ritmo cardíaco aprox. \(Int(hr)) lpm") }
+        facts.append("25 mm/s, 10 mm/mV, una derivación")
         facts.joined(separator: "   ·   ").draw(at: CGPoint(x: margin, y: margin + 14), withAttributes: body)
 
         let stripWidth = 250 * mm             // ten seconds
@@ -89,8 +89,8 @@ enum EcgPDF {
             path.stroke()
             "\(strip * 10)–\((strip + 1) * 10) s".draw(at: CGPoint(x: box.minX, y: box.maxY + 2), withAttributes: body)
         }
-        let note = "Recorded by the Galaxy Watch's sensor with Galaxios Health, for your own information. It is not a medical "
-            + "device and cannot detect a heart attack. If you feel unwell, call emergency services."
+        let note = "Registrado por el sensor del Galaxy Watch con Galaxios Salud, solo como referencia personal. No es un dispositivo "
+            + "médico y no puede detectar un infarto. Si te sientes mal, llama a los servicios de emergencia."
         note.draw(in: CGRect(x: margin, y: page.height - margin - 14, width: page.width - 2 * margin, height: 30), withAttributes: body)
     }
 

@@ -34,7 +34,7 @@ object PhoneInstall {
         val name = runCatching {
             apk.outputStream().use { it.write(bytes, offset, length) }
             val info = context.packageManager.getPackageArchiveInfo(apk.path, 0)
-                ?: return notify(context, "Couldn't install $fileName", "It isn't a Wear OS app.", null)
+                ?: return notify(context, "No se pudo instalar $fileName", "No es una app de Wear OS.", null)
             info.applicationInfo?.let {
                 it.sourceDir = apk.path
                 it.publicSourceDir = apk.path
@@ -42,7 +42,7 @@ object PhoneInstall {
             } ?: info.packageName
         }.getOrElse {
             Log.w(TAG, "Couldn't read $fileName", it)
-            return notify(context, "Couldn't install $fileName", "It couldn't be saved on the watch.", null)
+            return notify(context, "No se pudo instalar $fileName", "No se pudo guardar en el reloj.", null)
         }
 
         runCatching {
@@ -67,13 +67,13 @@ object PhoneInstall {
             Log.i(TAG, "Offering $name")
         }.onFailure {
             Log.w(TAG, "Couldn't install $name", it)
-            notify(context, "Couldn't install $name", it.message ?: "The watch refused it.", null)
+            notify(context, "No se pudo instalar $name", it.message ?: "El reloj la rechazó.", null)
         }
         apk.delete()
     }
 
     internal fun onStatus(context: Context, intent: Intent) {
-        val name = intent.getStringExtra(EXTRA_NAME) ?: "The app"
+        val name = intent.getStringExtra(EXTRA_NAME) ?: "La app"
         when (val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                 val confirm = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_INTENT, Intent::class.java) ?: return
@@ -81,21 +81,21 @@ object PhoneInstall {
                 val open = PendingIntent.getActivity(
                     context, 0, confirm, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
-                notify(context, "Install $name?", "Sent from your iPhone. Tap to install it.", open)
+                notify(context, "¿Instalar $name?", "Enviada desde tu iPhone. Toca para instalar.", open)
             }
-            PackageInstaller.STATUS_SUCCESS -> notify(context, "$name installed", "Sent from your iPhone.", null)
+            PackageInstaller.STATUS_SUCCESS -> notify(context, "$name instalada", "Enviada desde tu iPhone.", null)
             PackageInstaller.STATUS_FAILURE_ABORTED ->
                 context.getSystemService(NotificationManager::class.java).cancel(NOTIFICATION_ID)
             else -> {
                 val message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
                 Log.w(TAG, "Install failed: $status $message")
                 notify(
-                    context, "Couldn't install $name",
+                    context, "No se pudo instalar $name",
                     when (status) {
-                        PackageInstaller.STATUS_FAILURE_STORAGE -> "There isn't enough space on the watch."
-                        PackageInstaller.STATUS_FAILURE_INCOMPATIBLE -> "It isn't made for this watch."
-                        PackageInstaller.STATUS_FAILURE_CONFLICT -> "Another version of it is installed."
-                        else -> message ?: "The watch refused it."
+                        PackageInstaller.STATUS_FAILURE_STORAGE -> "No hay suficiente espacio en el reloj."
+                        PackageInstaller.STATUS_FAILURE_INCOMPATIBLE -> "No está hecha para este reloj."
+                        PackageInstaller.STATUS_FAILURE_CONFLICT -> "Ya hay otra versión instalada."
+                        else -> message ?: "El reloj la rechazó."
                     },
                     null
                 )
@@ -111,7 +111,7 @@ object PhoneInstall {
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setAutoCancel(true)
-            .apply { if (tap != null) setContentIntent(tap).addAction(0, "Install", tap) }
+            .apply { if (tap != null) setContentIntent(tap).addAction(0, "Instalar", tap) }
             .build()
         context.getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification)
     }

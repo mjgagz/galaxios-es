@@ -30,7 +30,7 @@ object WatchLauncher {
         return runCatching {
             val manager = context.getSystemService(NotificationManager::class.java)
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL, "From the iPhone", NotificationManager.IMPORTANCE_HIGH)
+                NotificationChannel(CHANNEL, "Desde el iPhone", NotificationManager.IMPORTANCE_HIGH)
             )
             val open = PendingIntent.getActivity(
                 context, intent.hashCode(), intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT

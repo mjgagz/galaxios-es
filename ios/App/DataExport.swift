@@ -90,14 +90,14 @@ struct ExportRow: View {
             Task { await export() }
         } label: {
             HStack {
-                IconLabel("Export All Data", symbol: "square.and.arrow.up", color: .blue)
+                IconLabel("Exportar todos los datos", symbol: "square.and.arrow.up", color: .blue)
                 Spacer()
                 if isWorking { ProgressView() }
             }
         }
         .disabled(isWorking)
         .sheet(item: $file) { ShareSheet(file: $0.url).presentationDetents([.medium, .large]) }
-        .alert("Couldn't Export", isPresented: $hasFailed) {} message: { Text("Check that your iPhone has free space.") }
+        .alert("No se pudo exportar", isPresented: $hasFailed) {} message: { Text("Revisa que tu iPhone tenga espacio libre.") }
     }
 
     private func export() async {

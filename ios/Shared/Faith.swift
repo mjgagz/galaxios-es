@@ -46,18 +46,18 @@ enum PrayerMethod: String, Codable, CaseIterable, Identifiable {
 
     var name: String {
         switch self {
-        case .muslimWorldLeague: "Muslim World League"
-        case .ummAlQura: "Umm al-Qura, Makkah"
-        case .dubai: "UAE"
-        case .qatar: "Qatar"
+        case .muslimWorldLeague: "Liga Mundial Musulmana"
+        case .ummAlQura: "Umm al-Qura, La Meca"
+        case .dubai: "Emiratos Árabes Unidos"
+        case .qatar: "Catar"
         case .kuwait: "Kuwait"
-        case .egyptian: "Egypt"
+        case .egyptian: "Egipto"
         case .karachi: "Karachi"
-        case .turkey: "Türkiye (Diyanet)"
-        case .singapore: "Singapore, Malaysia, Indonesia"
-        case .tehran: "Tehran"
-        case .northAmerica: "North America (ISNA)"
-        case .moonsightingCommittee: "Moonsighting Committee"
+        case .turkey: "Turquía (Diyanet)"
+        case .singapore: "Singapur, Malasia, Indonesia"
+        case .tehran: "Teherán"
+        case .northAmerica: "Norteamérica (ISNA)"
+        case .moonsightingCommittee: "Comité de Avistamiento Lunar"
         }
     }
 
@@ -105,7 +105,7 @@ struct PrayerDay {
         var title: String {
             switch self {
             case .fajr: "Fajr"
-            case .sunrise: "Sunrise"
+            case .sunrise: "Amanecer"
             case .dhuhr: "Dhuhr"
             case .asr: "Asr"
             case .maghrib: "Maghrib"

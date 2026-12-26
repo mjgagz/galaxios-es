@@ -28,7 +28,7 @@ final class MusicToWatch: ObservableObject {
     func send(_ picked: [URL], link: WatchLink) {
         stop()
         guard let address = Self.wifiAddress() else {
-            state = .failed("Your iPhone isn't on Wi-Fi. Join the same Wi-Fi as your watch and try again.")
+            state = .failed("Tu iPhone no está conectado a Wi-Fi. Conéctalo a la misma red que tu reloj e intenta de nuevo.")
             return
         }
         // Copies, as Files lends the originals only while they're being picked
@@ -42,7 +42,7 @@ final class MusicToWatch: ObservableObject {
             return (try? FileManager.default.copyItem(at: url, to: copy)) != nil ? copy : nil
         }
         guard !files.isEmpty else {
-            state = .failed("Those files couldn't be read.")
+            state = .failed("No se pudieron leer esos archivos.")
             return
         }
         do {
@@ -60,7 +60,7 @@ final class MusicToWatch: ObservableObject {
                         ]
                     }
                     if !link.send(Message.json("music", ["files": list])) {
-                        self.state = .failed("The watch isn't connected.")
+                        self.state = .failed("El reloj no está conectado.")
                         self.stop()
                     }
                 }
@@ -71,7 +71,7 @@ final class MusicToWatch: ObservableObject {
                 self?.stop()
             }
         } catch {
-            state = .failed("Couldn't start sending: \(error.localizedDescription)")
+            state = .failed("No se pudo iniciar el envío: \(error.localizedDescription)")
         }
     }
 
@@ -87,7 +87,7 @@ final class MusicToWatch: ObservableObject {
         if json["ok"] as? Bool == true {
             state = .finished(json["count"] as? Int ?? 0)
         } else {
-            state = .failed(json["error"] as? String ?? "The watch couldn't get the songs.")
+            state = .failed(json["error"] as? String ?? "El reloj no pudo recibir las canciones.")
         }
         stop(keepState: true)
     }
@@ -194,33 +194,33 @@ struct MusicToWatchView: View {
     var body: some View {
         List {
             Section {
-                Button("Choose Songs", systemImage: "music.note.list") { picking = true }
+                Button("Elegir canciones", systemImage: "music.note.list") { picking = true }
                     .disabled(music.isBusy || !link.canTalk)
                 switch music.state {
                 case .idle:
                     EmptyView()
                 case .waiting:
-                    HStack { Text("Waiting for the watch…"); Spacer(); ProgressView() }
+                    HStack { Text("Esperando al reloj…"); Spacer(); ProgressView() }
                 case .sending(let index, let count, let name, let fraction):
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Song \(index + 1) of \(count)").font(.subheadline.weight(.semibold))
+                        Text("Canción \(index + 1) de \(count)").font(.subheadline.weight(.semibold))
                         Text(name).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
                         ProgressView(value: fraction)
                     }
                 case .finished(let count):
-                    Label("\(count) song\(count == 1 ? "" : "s") on your watch", systemImage: "checkmark.circle.fill")
+                    Label("\(count) canción\(count == 1 ? "" : "es") en tu reloj", systemImage: "checkmark.circle.fill")
                         .foregroundStyle(.green)
                 case .failed(let problem):
                     Label(problem, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                 }
                 if music.isBusy {
-                    Button("Stop", role: .destructive) { music.stop() }
+                    Button("Detener", role: .destructive) { music.stop() }
                 }
             } footer: {
-                Text("Songs go over Wi-Fi: keep your iPhone and watch on the same Wi-Fi, and Galaxios open until they're done. They play in the watch's Music app. Songs from Apple Music are protected and can't be sent; files in the Files app can.")
+                Text("Las canciones van por Wi-Fi: mantén ambos dispositivos en la misma red y Galaxios abierta hasta terminar. Las canciones de Apple Music tienen protección y no se pueden enviar; usa archivos de la app Archivos.")
             }
         }
-        .navigationTitle("Music to Watch")
+        .navigationTitle("Música al reloj")
         .fileImporter(isPresented: $picking, allowedContentTypes: [.audio], allowsMultipleSelection: true) { result in
             if case .success(let urls) = result { music.send(urls, link: link) }
         }

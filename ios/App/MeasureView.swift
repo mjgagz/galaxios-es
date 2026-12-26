@@ -17,7 +17,7 @@ struct MeasureView: View {
                 Section {
                     row(kind)
                 } footer: {
-                    if readings.asked == kind { Text("On the watch: \(kind.how)") }
+                    if readings.asked == kind { Text("En el reloj: \(kind.how)") }
                 }
             }
             NightSection(readings: readings)
@@ -25,10 +25,10 @@ struct MeasureView: View {
                 Section { NavigationLink { ReadingHistoryView(kind: .sweat, readings: readings) } label: { summary(.sweat) } }
             }
             Section {} footer: {
-                Text("Measured with Samsung's sensors by Galaxios Health on the watch, and saved to Health, except skin temperature and sweat loss, which Health has no place for, and ECGs, which it takes only from Apple Watch: those are PDFs in Files › Galaxios › ECG. Stress is Galaxios's own estimate from heart rate variability. For fitness, not for medical use.")
+                Text("Medido con sensores de Samsung por Galaxios Health en el reloj y guardado en Salud (excepto temp. de piel y pérdida de sudor, y ECG en PDF dentro de Archivos › Galaxios › ECG). El estrés es una estimación propia por variabilidad cardíaca. Para acondicionamiento físico, no uso médico.")
             }
         }
-        .navigationTitle("Measure")
+        .navigationTitle("Medir")
     }
 
     private func row(_ kind: WatchReading.Kind) -> some View {
@@ -37,16 +37,16 @@ struct MeasureView: View {
             if readings.asked == kind {
                 ProgressView()
             } else if kind == .breathe {
-                Menu("Start") {
+                Menu("Iniciar") {
                     ForEach([1, 3, 5], id: \.self) { minutes in
-                        Button("\(minutes) Minute\(minutes == 1 ? "" : "s")") { companion.measure(.breathe, minutes: minutes) }
+                        Button("\(minutes) minuto\(minutes == 1 ? "" : "s")") { companion.measure(.breathe, minutes: minutes) }
                     }
                 }
                 .buttonStyle(.bordered)
                 .tint(kind.color)
                 .disabled(!link.canTalk)
             } else {
-                Button("Measure") { companion.measure(kind) }
+                Button("Medir") { companion.measure(kind) }
                     .buttonStyle(.bordered)
                     .tint(kind.color)
                     .disabled(!link.canTalk)
@@ -66,7 +66,7 @@ struct MeasureView: View {
                     .compactMap { $0 }.joined(separator: " · "))
                     .font(.footnote).foregroundStyle(.secondary)
             } else {
-                Text("Not measured yet").font(.footnote).foregroundStyle(.secondary)
+                Text("Sin medir aún").font(.footnote).foregroundStyle(.secondary)
             }
         }
     }
@@ -82,15 +82,15 @@ private struct NightSection: View {
         Section {
             if let night = companion.night {
                 Toggle(isOn: binding(night, \.on)) {
-                    Label("Overnight HRV and Temperature", systemImage: WatchReading.Kind.night.symbol)
+                    Label("VFC y temperatura nocturnas", systemImage: WatchReading.Kind.night.symbol)
                 }
                 if night.on {
-                    DatePicker("Bedtime", selection: time(night, \.start), displayedComponents: .hourAndMinute)
-                    DatePicker("Wake Up", selection: time(night, \.end), displayedComponents: .hourAndMinute)
+                    DatePicker("Hora de dormir", selection: time(night, \.start), displayedComponents: .hourAndMinute)
+                    DatePicker("Despertar", selection: time(night, \.end), displayedComponents: .hourAndMinute)
                 }
             } else {
                 Label(
-                    companion.hasHealthApp ? "Waiting for the watch…" : "Needs a newer Galaxios Health on the watch",
+                    companion.hasHealthApp ? "Esperando al reloj…" : "Requiere un Galaxios Health más reciente en el reloj",
                     systemImage: WatchReading.Kind.night.symbol
                 )
                 .foregroundStyle(.secondary)
@@ -98,7 +98,7 @@ private struct NightSection: View {
             if readings.latest[.night] != nil {
                 NavigationLink { ReadingHistoryView(kind: .night, readings: readings) } label: {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("Last Night").font(.subheadline.weight(.semibold)).foregroundStyle(WatchReading.Kind.night.color)
+                        Text("Anoche").font(.subheadline.weight(.semibold)).foregroundStyle(WatchReading.Kind.night.color)
                         if let last = readings.latest[.night] {
                             Text(last.headline).font(.title2.weight(.semibold))
                             if let detail = last.detail { Text(detail).font(.footnote).foregroundStyle(.secondary) }
@@ -107,9 +107,9 @@ private struct NightSection: View {
                 }
             }
         } header: {
-            Text("While You Sleep")
+            Text("Mientras duermes")
         } footer: {
-            Text("The watch measures your heart rate variability whenever you lie still, and your wrist temperature, between bedtime and wake-up. HRV goes to Health; the temperature stays in Galaxios. It uses about a tenth of the battery a night.")
+            Text("El reloj mide tu VFC y temperatura de muñeca entre tu hora de dormir y despertar. La VFC va a Salud; la temperatura queda en Galaxios. Consume aprox. 10% de batería por noche.")
         }
         .disabled(!link.canTalk)
     }
@@ -148,10 +148,10 @@ struct ReadingHistoryView: View {
             if charted.count >= 2 {
                 Section {
                     Chart(Array(charted)) { reading in
-                        LineMark(x: .value("Date", reading.date), y: .value(reading.unit, reading.number ?? 0))
+                        LineMark(x: .value("Fecha", reading.date), y: .value(reading.unit, reading.number ?? 0))
                             .foregroundStyle(kind.color)
                             .interpolationMethod(.monotone)
-                        PointMark(x: .value("Date", reading.date), y: .value(reading.unit, reading.number ?? 0))
+                        PointMark(x: .value("Fecha", reading.date), y: .value(reading.unit, reading.number ?? 0))
                             .foregroundStyle(kind.color)
                             .symbolSize(24)
                     }
@@ -159,13 +159,13 @@ struct ReadingHistoryView: View {
                     .frame(height: 180)
                     .padding(.vertical, 6)
                 } footer: {
-                    Text(charted.first?.unit == "ms" ? "Heart rate variability (SDNN): higher is usually more rested." : "")
+                    Text(charted.first?.unit == "ms" ? "Variabilidad cardíaca (SDNN): valores más altos suelen indicar más descanso." : "")
                 }
             }
             if kind == .night, let last = all.first, let temps = last.temps, temps.count >= 2 {
-                Section("Wrist Temperature, Last Night") {
+                Section("Temperatura de muñeca, anoche") {
                     Chart(temps.filter { $0.count >= 2 }, id: \.[0]) { row in
-                        LineMark(x: .value("Time", Date(timeIntervalSince1970: row[0])), y: .value("°C", row[1]))
+                        LineMark(x: .value("Hora", Date(timeIntervalSince1970: row[0])), y: .value("°C", row[1]))
                             .foregroundStyle(.orange)
                             .interpolationMethod(.monotone)
                     }
@@ -175,7 +175,7 @@ struct ReadingHistoryView: View {
                 }
             }
             Section {
-                if all.isEmpty { Text("Nothing yet").foregroundStyle(.secondary) }
+                if all.isEmpty { Text("Nada aún").foregroundStyle(.secondary) }
                 ForEach(all) { reading in
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
@@ -193,7 +193,7 @@ struct ReadingHistoryView: View {
                 }
                 .onDelete { offsets in offsets.map { all[$0] }.forEach(readings.remove) }
             } footer: {
-                Text("Kept on this iPhone. Deleting here doesn't remove what's in Health.")
+                Text("Se guarda en este iPhone. Borrar aquí no elimina lo que ya está en Salud.")
             }
         }
         .navigationTitle(kind.title)

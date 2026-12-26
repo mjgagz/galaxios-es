@@ -44,21 +44,21 @@ struct WorkoutView: View {
                     .ignoresSafeArea(edges: .bottom)
                     .navigationTitle(library.name(of: workout))
                     .navigationBarTitleDisplayMode(.inline)
-                    .toolbar { Button("Done") { showsFullMap = false } }
+                    .toolbar { Button("Listo") { showsFullMap = false } }
             }
         }
-        .alert("Rename Workout", isPresented: $isRenaming) {
+        .alert("Renombrar entrenamiento", isPresented: $isRenaming) {
             TextField(workout.defaultName, text: $newName)
-            Button("Cancel", role: .cancel) {}
-            Button("Save") { library.update(workout.id) { $0.name = newName } }
+            Button("Cancelar", role: .cancel) {}
+            Button("Guardar") { library.update(workout.id) { $0.name = newName } }
         }
-        .confirmationDialog("Delete this workout?", isPresented: $isDeleting, titleVisibility: .visible) {
-            Button("Delete Workout", role: .destructive) {
+        .confirmationDialog("¿Eliminar este entrenamiento?", isPresented: $isDeleting, titleVisibility: .visible) {
+            Button("Eliminar entrenamiento", role: .destructive) {
                 library.delete(workout.id)
                 dismiss()
             }
         } message: {
-            Text("It's removed from this app. A copy in Apple Health stays there.")
+            Text("Se elimina de esta app. Si hay una copia en Salud de Apple, permanecerá ahí.")
         }
     }
 
@@ -67,20 +67,20 @@ struct WorkoutView: View {
             if let share {
                 if let picture = share.picture {
                     ShareLink(item: picture, preview: SharePreview(library.name(of: workout), image: picture)) {
-                        Label("Share Picture", systemImage: "photo")
+                        Label("Compartir imagen", systemImage: "photo")
                     }
                 }
                 if let gpx = share.gpx {
-                    ShareLink(item: gpx) { Label("Export GPX", systemImage: "point.topleft.down.to.point.bottomright.curvepath") }
+                    ShareLink(item: gpx) { Label("Exportar GPX", systemImage: "point.topleft.down.to.point.bottomright.curvepath") }
                 }
             }
-            Button("Rename", systemImage: "pencil") {
+            Button("Renombrar", systemImage: "pencil") {
                 newName = library.notes[workout.id]?.name ?? ""
                 isRenaming = true
             }
-            Button("Delete", systemImage: "trash", role: .destructive) { isDeleting = true }
+            Button("Eliminar", systemImage: "trash", role: .destructive) { isDeleting = true }
         } label: { Image(systemName: "ellipsis.circle") }
-        .accessibilityLabel("More")
+        .accessibilityLabel("Más")
     }
 
     private var header: some View {
@@ -112,9 +112,9 @@ struct WorkoutView: View {
                             .background(.regularMaterial, in: Circle())
                     }
                     .padding(10)
-                    .accessibilityLabel("Show Full Map")
+                    .accessibilityLabel("Ver mapa completo")
                 }
-            Picker("Color of the route", selection: $coloring) {
+            Picker("Color de la ruta", selection: $coloring) {
                 ForEach(RouteColoring.allCases.filter { $0 != .heartRate || workout.averageHeartRate != nil }) {
                     Text($0.title(workout.sport)).tag($0)
                 }
@@ -126,23 +126,23 @@ struct WorkoutView: View {
 
     private var numbers: some View {
         LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)], spacing: 16) {
-            Stat("Time", workout.active.clock)
+            Stat("Tiempo", workout.active.clock)
             if workout.distance > 50 {
-                Stat("Distance", units.distance(workout.distance), units.name)
+                Stat("Distancia", units.distance(workout.distance), units.name)
                 Stat(
-                    workout.sport.showsSpeed ? "Average Speed" : "Average Pace",
+                    workout.sport.showsSpeed ? "Vel. media" : "Ritmo medio",
                     units.rate(workout.speed, workout.sport), units.rateUnit(workout.sport)
                 )
             }
-            if workout.ascent >= 1 { Stat("Elevation Gain", units.heightText(workout.ascent), units.heightName) }
+            if workout.ascent >= 1 { Stat("Desnivel +", units.heightText(workout.ascent), units.heightName) }
             if let average = workout.averageHeartRate {
-                Stat("Average Heart Rate", "\(average)", "BPM")
-                Stat("Highest Heart Rate", "\(workout.heartRates.max() ?? average)", "BPM")
+                Stat("Pulso medio", "\(average)", "BPM")
+                Stat("Pulso máximo", "\(workout.heartRates.max() ?? average)", "BPM")
             }
-            if workout.calories >= 1 { Stat("Calories", "\(Int(workout.calories))", "kcal") }
-            if let effort = workout.effort(maxHeartRate: companion.maxHeartRate) { Stat("Effort", "\(effort)") }
+            if workout.calories >= 1 { Stat("Calorías", "\(Int(workout.calories))", "kcal") }
+            if let effort = workout.effort(maxHeartRate: companion.maxHeartRate) { Stat("Esfuerzo", "\(effort)") }
             if Int(workout.end) - Int(workout.start) > workout.active + 30 {
-                Stat("Total Time", (Int(workout.end) - Int(workout.start)).clock)
+                Stat("Tiempo total", (Int(workout.end) - Int(workout.start)).clock)
             }
         }
         .card()
@@ -154,7 +154,7 @@ struct WorkoutView: View {
             let speeds = workout.speeds()
             if speeds.count > 5 {
                 TraceCard(
-                    title: workout.sport.showsSpeed ? "Speed" : "Pace", color: .blue, workout: workout,
+                    title: workout.sport.showsSpeed ? "Velocidad" : "Ritmo", color: .blue, workout: workout,
                     samples: speeds, isDistance: true, startsAtZero: workout.sport.showsSpeed, touched: $touched
                 ) { "\(units.rate($0, workout.sport)) \(units.rateUnit(workout.sport))" }
             }
@@ -164,7 +164,7 @@ struct WorkoutView: View {
         }
         if rates.count > 5 {
             TraceCard(
-                title: "Heart Rate", color: .pink, workout: workout, samples: rates, isDistance: isDistance,
+                title: "Ritmo cardíaco", color: .pink, workout: workout, samples: rates, isDistance: isDistance,
                 touched: $touched
             ) { "\(Int($0)) BPM" }
         }
@@ -175,7 +175,7 @@ struct WorkoutView: View {
         }
         if isDistance, heights.count > 5 {
             TraceCard(
-                title: "Elevation", color: .green, workout: workout, samples: heights, isDistance: true,
+                title: "Elevación", color: .green, workout: workout, samples: heights, isDistance: true,
                 smallestSpan: 20, isFilled: true, touched: $touched
             ) { "\(Int($0.rounded())) \(units.heightName)" }
         }
@@ -185,7 +185,7 @@ struct WorkoutView: View {
         let splits = workout.distance > 200 ? workout.splits(every: units.metres) : []
         if let fastest = splits.map(\.speed).max(), fastest > 0 {
             VStack(alignment: .leading, spacing: 10) {
-                Text("Splits").font(.headline)
+                Text("Parciales").font(.headline)
                 ForEach(splits) { split in
                     HStack(spacing: 10) {
                         Text(split.length < units.metres * 0.99 ? units.distance(split.length) : "\(split.id)")
@@ -217,7 +217,7 @@ struct WorkoutView: View {
         let total = minutes.reduce(0, +)
         if total > 1 {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Heart Rate Zones").font(.headline)
+                Text("Zonas cardíacas").font(.headline)
                 ForEach(Array(minutes.enumerated()).reversed(), id: \.offset) { zone, value in
                     VStack(alignment: .leading, spacing: 4) {
                         HStack {
@@ -252,9 +252,9 @@ enum RouteColoring: CaseIterable, Identifiable {
 
     func title(_ sport: Sport) -> String {
         switch self {
-        case .plain: "Route"
-        case .pace: sport.showsSpeed ? "Speed" : "Pace"
-        case .heartRate: "Heart Rate"
+        case .plain: "Ruta"
+        case .pace: sport.showsSpeed ? "Velocidad" : "Ritmo"
+        case .heartRate: "Pulso"
         }
     }
 }
@@ -271,13 +271,13 @@ private struct PaceLegend: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Text("Slower")
+            Text("Más lento")
             HStack(spacing: 2) {
                 ForEach(Array(paceColors.enumerated()), id: \.offset) { _, color in
                     RoundedRectangle(cornerRadius: 2).fill(color).frame(width: 26, height: 8)
                 }
             }
-            Text("Faster")
+            Text("Más rápido")
         }
         .font(.caption)
         .foregroundStyle(.secondary)
@@ -311,8 +311,8 @@ struct RouteMapView: View {
                     .stroke(piece.color, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
             }
             if let first = coordinates.first, let last = coordinates.last {
-                Annotation("Start", coordinate: first) { dot(.green) }.annotationTitles(.hidden)
-                Annotation("Finish", coordinate: last) { dot(.red) }.annotationTitles(.hidden)
+                Annotation("Inicio", coordinate: first) { dot(.green) }.annotationTitles(.hidden)
+                Annotation("Meta", coordinate: last) { dot(.red) }.annotationTitles(.hidden)
             }
             if let touched, let coordinate = place(touched) {
                 Annotation("", coordinate: coordinate) {
@@ -531,13 +531,13 @@ private struct SharePicture: View {
                 }
                 HStack(spacing: 26) {
                     if workout.distance > 50 {
-                        Stat("Distance", units.distance(workout.distance), units.name)
+                        Stat("Distancia", units.distance(workout.distance), units.name)
                         Stat(
-                            workout.sport.showsSpeed ? "Speed" : "Pace",
+                            workout.sport.showsSpeed ? "Velocidad" : "Ritmo",
                             units.rate(workout.speed, workout.sport), units.rateUnit(workout.sport)
                         )
                     }
-                    Stat("Time", workout.active.clock)
+                    Stat("Tiempo", workout.active.clock)
                 }
             }
             .padding(18)
