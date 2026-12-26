@@ -92,7 +92,107 @@ struct ChartValue: Identifiable, Equatable {
     var id: Date { date }
 }
 
+/// A clustered sleep session with its assigned day, start/end timestamps, and total asleep seconds.
+struct SleepSession: Identifiable, Equatable {
+    let day: Date
+    let start: Date
+    let end: Date
+    let asleepSeconds: Int
+    let segments: Int
+
+    var id: TimeInterval { start.timeIntervalSince1970 }
+    var hours: Double { Double(asleepSeconds) / 3600 }
+    var startTimeText: String { start.formatted(date: .omitted, time: .shortened) }
+    var endTimeText: String { end.formatted(date: .omitted, time: .shortened) }
+    var timeRange: String { "\(startTimeText) – \(endTimeText)" }
+    var durationText: String {
+        let h = asleepSeconds / 3600
+        let m = (asleepSeconds % 3600) / 60
+        if h > 0 && m > 0 { return "\(h) h \(m) min" }
+        if h > 0 { return "\(h) h" }
+        return "\(m) min"
+    }
+}
+
 extension HealthArchive {
+    /// Gaps up to 2 hours merge brief wakeups into the same sleep session; longer gaps stay separate.
+    static let sleepMergeGapSeconds = 2 * 3600
+
+    static func clusterSleep(_ records: [HealthRecord], day: Date) -> [SleepSession] {
+        let sorted = records
+            .filter { $0.type == .sleep && $0.duration > 0 }
+            .sorted { ($0.start, $0.end) < ($1.start, $1.end) }
+        guard let first = sorted.first else { return [] }
+
+        var sessions: [SleepSession] = []
+        var sessionStart = Int(first.start)
+        var sessionEnd = first.end
+        var asleep = Int(first.duration)
+        var segments = 1
+
+        for record in sorted.dropFirst() {
+            let recordStart = Int(record.start)
+            let recordEnd = record.end
+            if recordStart - sessionEnd <= sleepMergeGapSeconds {
+                let effectiveStart = max(recordStart, sessionEnd)
+                if recordEnd > effectiveStart {
+                    asleep += recordEnd - effectiveStart
+                }
+                sessionEnd = max(sessionEnd, recordEnd)
+                segments += 1
+            } else {
+                sessions.append(
+                    SleepSession(
+                        day: day,
+                        start: Date(timeIntervalSince1970: TimeInterval(sessionStart)),
+                        end: Date(timeIntervalSince1970: TimeInterval(sessionEnd)),
+                        asleepSeconds: asleep,
+                        segments: segments
+                    )
+                )
+                sessionStart = recordStart
+                sessionEnd = recordEnd
+                asleep = Int(record.duration)
+                segments = 1
+            }
+        }
+        sessions.append(
+            SleepSession(
+                day: day,
+                start: Date(timeIntervalSince1970: TimeInterval(sessionStart)),
+                end: Date(timeIntervalSince1970: TimeInterval(sessionEnd)),
+                asleepSeconds: asleep,
+                segments: segments
+            )
+        )
+        return sessions
+    }
+
+    static func primarySleep(in sessions: [SleepSession]) -> SleepSession? {
+        sessions.max {
+            if $0.asleepSeconds != $1.asleepSeconds { return $0.asleepSeconds < $1.asleepSeconds }
+            return $0.end < $1.end
+        }
+    }
+
+    func sleepSessions(
+        days: Int, ago: Int = 0, now: Date = .now, calendar: Calendar = .current
+    ) -> [SleepSession] {
+        byDay(.sleep, days: days, ago: ago, now: now, calendar: calendar)
+            .flatMap { day, records in Self.clusterSleep(records, day: day) }
+            .sorted { $0.end > $1.end }
+    }
+
+    func sleepSession(on day: Date, calendar: Calendar = .current) -> SleepSession? {
+        let startOfDay = calendar.startOfDay(for: day)
+        let records = byDay(.sleep, days: 1, now: startOfDay, calendar: calendar)[startOfDay] ?? []
+        return Self.primarySleep(in: Self.clusterSleep(records, day: startOfDay))
+    }
+
+    func lastNightSleep(now: Date = .now, calendar: Calendar = .current) -> SleepSession? {
+        sleepSession(on: now, calendar: calendar)
+    }
+
     /// The moment that decides which day a record counts for, in seconds since 1970. A night
     /// belongs to the day it ends on, so evenings count ahead.
     private static func moment(_ record: HealthRecord, _ metric: Metric) -> Int {

@@ -1,5 +1,7 @@
 package com.watchbridge.ui.screens
 
+import android.content.Context
+import android.text.format.DateFormat
 import android.text.format.DateUtils
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -40,10 +42,14 @@ import com.watchbridge.ui.theme.SystemColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.Date
 
 private fun ago(seconds: Long): String = DateUtils.getRelativeTimeSpanString(
     seconds * 1000, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS
 ).toString()
+
+private fun formatClock(context: Context, seconds: Long): String =
+    DateFormat.getTimeFormat(context).format(Date(seconds * 1000))
 
 @Composable
 fun HealthScreen() {
@@ -96,6 +102,33 @@ fun HealthScreen() {
                         else -> ago(health.bpmAt)
                     }
                 )
+            }
+            item {
+                val sleep = health.sleep
+                val (value, unit) = if (sleep != null) {
+                    val h = sleep.asleepSeconds / 3600
+                    val m = (sleep.asleepSeconds % 3600) / 60
+                    when {
+                        h > 0 && m > 0 -> "${h}h ${m}m" to ""
+                        h > 0 -> "$h" to "h"
+                        else -> "$m" to "min"
+                    }
+                } else "--" to "h"
+                val detail = when {
+                    sleep != null -> {
+                        val start = formatClock(context, sleep.start)
+                        val end = formatClock(context, sleep.end)
+                        val extra = when (val naps = health.sleepSessions - 1) {
+                            0 -> ""
+                            1 -> " · +1 siesta"
+                            else -> " · +$naps siestas"
+                        }
+                        "Inicio: $start\nFin: $end$extra"
+                    }
+                    health.asleepSince != 0L -> "Durmiendo desde ${formatClock(context, health.asleepSince)}"
+                    else -> "Usa el reloj al dormir"
+                }
+                MetricCard("Sueño", R.drawable.ic_w_moon, SystemColors.Indigo, value, unit, detail)
             }
             item {
                 MetricCard(

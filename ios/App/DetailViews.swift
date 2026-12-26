@@ -23,6 +23,8 @@ struct MetricView: View {
     var body: some View {
         let values = values
         let shown = touched.flatMap { touched in values.last { $0.date <= touched && touched < end(of: $0) } }
+        let shownSleep = metric == .sleep ? shown.flatMap { link.archive.sleepSession(on: $0.date) } : nil
+        let sleepList = metric == .sleep ? link.archive.sleepSessions(days: period == .week ? 7 : 30) : []
         List {
             Section {
                 VStack(alignment: .leading, spacing: 16) {
@@ -31,12 +33,17 @@ struct MetricView: View {
                         ForEach(Period.allCases.filter { metric != .sleep || $0 != .day }) { Text($0.rawValue) }
                     }
                     .pickerStyle(.segmented)
-                    VStack(alignment: .leading, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 2) {
                         Text(shown.map(title) ?? summaryTitle).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
                             Text(shown.map { summary([$0], isOne: true) } ?? summary(values))
                                 .font(.system(.largeTitle, design: .rounded, weight: .semibold))
                             Text(metric.unit).font(.headline).foregroundStyle(.secondary)
+                        }
+                        if let shownSleep {
+                            Text("Inicio \(shownSleep.startTimeText) · Fin \(shownSleep.endTimeText)")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
                         }
                     }
                     chart(values).frame(height: 240)
@@ -45,12 +52,52 @@ struct MetricView: View {
             } footer: {
                 if metric == .energy {
                     Text("Todo lo que quemaste, incluido en reposo. No se guarda en Salud de Apple, que separa energía activa y en reposo.")
+                } else if metric == .sleep && sleepList.isEmpty {
+                    Text("Usa tu reloj al dormir con «Registrar salud» activo para ver tus horarios de inicio y fin.")
                 }
+            }
+            if metric == .sleep {
+                sleepSections(sleepList)
             }
             trends
         }
         .navigationTitle(metric.title)
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    @ViewBuilder private func sleepSections(_ sessions: [SleepSession]) -> some View {
+        if let latest = sessions.first {
+            let header = Calendar.current.isDateInToday(latest.day)
+                ? "Anoche"
+                : "Último registro · \(latest.day.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))"
+            Section(header) {
+                LabeledContent("Inicio", value: latest.startTimeText)
+                LabeledContent("Fin", value: latest.endTimeText)
+                LabeledContent("Duración", value: latest.durationText)
+            }
+            Section {
+                ForEach(sessions) { session in
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(session.day.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
+                                .font(.subheadline.weight(.medium))
+                            Text("Inicio \(session.startTimeText) · Fin \(session.endTimeText)")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer(minLength: 8)
+                        Text(session.durationText)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Metric.sleep.color)
+                            .monospacedDigit()
+                    }
+                }
+            } header: {
+                Text("Horarios de sueño")
+            } footer: {
+                Text("Horarios detectados automáticamente por el reloj cuando «Registrar salud» está activo.")
+            }
+        }
     }
 
     /// This week next to the one before. Today isn't over yet, so it doesn't count.

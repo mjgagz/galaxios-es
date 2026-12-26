@@ -18,6 +18,7 @@ class HealthStore private constructor(context: Context) :
 
     companion object {
         const val PREFS_NAME = "watchbridge_health"
+        const val KEY_ASLEEP_SINCE = "asleep_since"
         private const val KEY_STORE_ID = "store_id"
         private const val KEY_ACKED_ID = "acked_id"
         private const val KEY_ACKED_AT = "acked_at"
@@ -46,6 +47,9 @@ class HealthStore private constructor(context: Context) :
 
     /** When the iPhone last confirmed records, in seconds since 1970, or 0. */
     val ackedAt: Long get() = prefs.getLong(KEY_ACKED_AT, 0)
+
+    /** When the current sleep started (seconds since 1970), or 0 if awake. */
+    val asleepSince: Long get() = prefs.getLong(KEY_ASLEEP_SINCE, 0L)
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -112,6 +116,29 @@ class HealthStore private constructor(context: Context) :
     /** Time asleep in sleeps that ended after [since], in seconds. */
     fun sleptSeconds(since: Long): Long =
         number("SELECT SUM(end - start) FROM records WHERE type = ${HealthType.SLEEP.code} AND end >= $since").toLong()
+
+    /** Sleep records whose [HealthRecord.end] falls in [sinceInclusive, untilExclusive). */
+    @Synchronized
+    fun sleepRecordsEndingIn(sinceInclusive: Long, untilExclusive: Long): List<HealthRecord> =
+        readableDatabase.rawQuery(
+            "SELECT id, start, end, value FROM records WHERE type = ${HealthType.SLEEP.code} " +
+                "AND end >= ? AND end < ? ORDER BY start ASC, end ASC",
+            arrayOf(sinceInclusive.toString(), untilExclusive.toString())
+        ).use { cursor ->
+            buildList {
+                while (cursor.moveToNext()) {
+                    add(
+                        HealthRecord(
+                            HealthType.SLEEP,
+                            cursor.getLong(1),
+                            cursor.getLong(2),
+                            cursor.getDouble(3),
+                            cursor.getLong(0)
+                        )
+                    )
+                }
+            }
+        }
 
     /** Start of the newest record of this type, or 0. */
     fun newestStart(type: HealthType): Long =
