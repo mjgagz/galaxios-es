@@ -145,8 +145,24 @@ struct ControlsView: View {
                     Toggle(isOn: $companion.batteryAlerts) {
                         IconLabel("Batería del reloj", symbol: "battery.25percent", color: .green)
                     }
+                    if companion.batteryAlerts {
+                        Picker("Batería baja", selection: $companion.lowBatteryLevel) {
+                            ForEach([10, 15, 20, 25, 30], id: \.self) { Text("\($0)%").tag($0) }
+                        }
+                        Picker("Aviso de carga", selection: $companion.chargeAlertLevel) {
+                            ForEach([80, 85, 90, 95, 100], id: \.self) { Text("\($0)%").tag($0) }
+                        }
+                    }
                     Toggle(isOn: $companion.goalAlerts) {
                         IconLabel("Meta de pasos", symbol: "figure.walk", color: .pink)
+                    }
+                    Toggle(isOn: $companion.moveReminder) {
+                        IconLabel("Aviso de sedentarismo", symbol: "figure.stand", color: .orange)
+                    }
+                    if companion.moveReminder {
+                        Picker("Intervalo", selection: $companion.moveReminderMinutes) {
+                            ForEach([30, 45, 50, 60, 90], id: \.self) { Text("\($0) min").tag($0) }
+                        }
                     }
                     if !alertsAllowed {
                         Button("Permitir notificaciones") {
@@ -162,7 +178,7 @@ struct ControlsView: View {
                     Text("Alertas")
                 } footer: {
                     Text(alertsAllowed
-                        ? "Cuando la batería del reloj esté baja o llena, y cuando cumplas tu meta."
+                        ? "Avisos de batería baja o límite de carga, meta de pasos y sedentarismo (9:00–22:00)."
                         : "Las notificaciones de Galaxios están desactivadas. Buscar iPhone y la cámara también las necesitan.")
                 }
 

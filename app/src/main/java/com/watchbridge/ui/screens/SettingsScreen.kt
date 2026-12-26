@@ -181,6 +181,8 @@ private fun MainSettings(settings: SettingsManager, onOpen: (Page) -> Unit) {
 private fun AlertSettings(settings: SettingsManager) {
     val phoneBatteryAlert by settings.phoneBatteryAlert.collectAsState()
     val leftBehindAlert by settings.leftBehindAlert.collectAsState()
+    val moveReminder by settings.moveReminder.collectAsState()
+    val moveMin by settings.moveReminderMinutesFlow.collectAsState()
     WatchList(Page.ALERTS.title) {
         item {
             SwitchRow("Batería del iPhone", phoneBatteryAlert, "Aviso al bajar del 20%") {
@@ -190,6 +192,11 @@ private fun AlertSettings(settings: SettingsManager) {
         item {
             SwitchRow("iPhone olvidado", leftBehindAlert, "Cuando queda fuera de alcance") {
                 settings.setLeftBehindAlert(it)
+            }
+        }
+        item {
+            SwitchRow("Aviso de sedentarismo", moveReminder, "Cada $moveMin min si no caminas (9:00–22:00)") {
+                settings.setMoveReminder(it)
             }
         }
         item {

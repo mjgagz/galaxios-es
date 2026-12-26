@@ -215,8 +215,14 @@ final class MessageTests: XCTestCase {
 }
 
 final class WatchAlertTests: XCTestCase {
-    private func alert(_ before: Int?, _ battery: Int?, charging: Bool = false) -> WatchAlert? {
-        WatchAlert.of(WatchSnapshot(battery: before), WatchSnapshot(battery: battery, isCharging: charging))
+    private func alert(
+        _ before: Int?, _ battery: Int?, charging: Bool = false,
+        lowLevel: Int = WatchAlert.defaultLowLevel, chargeLevel: Int = WatchAlert.defaultChargeLevel
+    ) -> WatchAlert? {
+        WatchAlert.of(
+            WatchSnapshot(battery: before), WatchSnapshot(battery: battery, isCharging: charging),
+            lowLevel: lowLevel, chargeLevel: chargeLevel
+        )
     }
 
     func testOnlyWhenItHappens() {
@@ -224,10 +230,15 @@ final class WatchAlertTests: XCTestCase {
         XCTAssertEqual(alert(40, 12), .lowBattery(12))
         XCTAssertNil(alert(20, 19))
         XCTAssertNil(alert(30, 15, charging: true))
-        XCTAssertEqual(alert(99, 100, charging: true), .fullyCharged)
+        XCTAssertEqual(alert(99, 100, charging: true), .chargeReached(100))
         XCTAssertNil(alert(100, 100, charging: true))
         XCTAssertNil(alert(nil, 5))
         XCTAssertNil(WatchAlert.of(nil, WatchSnapshot(battery: 5)))
+        // Custom thresholds
+        XCTAssertEqual(alert(16, 15, lowLevel: 15), .lowBattery(15))
+        XCTAssertNil(alert(21, 20, lowLevel: 15))
+        XCTAssertEqual(alert(79, 80, charging: true, chargeLevel: 80), .chargeReached(80))
+        XCTAssertNil(alert(80, 81, charging: true, chargeLevel: 80))
     }
 }
 

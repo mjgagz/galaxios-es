@@ -65,8 +65,28 @@ final class Companion: ObservableObject {
     @Published var batteryAlerts = UserDefaults.standard.object(forKey: "batteryAlerts") as? Bool ?? true {
         didSet { UserDefaults.standard.set(batteryAlerts, forKey: "batteryAlerts") }
     }
+    @Published var lowBatteryLevel = UserDefaults.standard.object(forKey: "lowBatteryLevel") as? Int ?? WatchAlert.defaultLowLevel {
+        didSet { UserDefaults.standard.set(lowBatteryLevel, forKey: "lowBatteryLevel") }
+    }
+    @Published var chargeAlertLevel = UserDefaults.standard.object(forKey: "chargeAlertLevel") as? Int ?? WatchAlert.defaultChargeLevel {
+        didSet { UserDefaults.standard.set(chargeAlertLevel, forKey: "chargeAlertLevel") }
+    }
     @Published var goalAlerts = UserDefaults.standard.object(forKey: "goalAlerts") as? Bool ?? true {
         didSet { UserDefaults.standard.set(goalAlerts, forKey: "goalAlerts") }
+    }
+    @Published var moveReminder = UserDefaults.standard.object(forKey: "moveReminder") as? Bool ?? true {
+        didSet {
+            guard moveReminder != oldValue else { return }
+            UserDefaults.standard.set(moveReminder, forKey: "moveReminder")
+            hello()
+        }
+    }
+    @Published var moveReminderMinutes = UserDefaults.standard.object(forKey: "moveReminderMinutes") as? Int ?? 50 {
+        didSet {
+            guard moveReminderMinutes != oldValue else { return }
+            UserDefaults.standard.set(moveReminderMinutes, forKey: "moveReminderMinutes")
+            hello()
+        }
     }
 
     private var sharedSteps: StepsSnapshot?
@@ -135,7 +155,8 @@ final class Companion: ObservableObject {
         let units = DistanceUnits.current.name
         var hello: [String: Any] = [
             "maxHR": maxHeartRate, "fresh": library.isNew, "units": units,
-            "goal": stepGoal, "sleepGoal": sleepGoalMinutes
+            "goal": stepGoal, "sleepGoal": sleepGoalMinutes,
+            "moveAlert": moveReminder, "moveMin": moveReminderMinutes
         ]
         if let profile { hello["profile"] = profile }
         let isSent = link.send(Message.json("hello", hello))
@@ -291,12 +312,17 @@ final class Companion: ObservableObject {
     private func watchChanged(from old: WatchSnapshot?, to new: WatchSnapshot) {
         // Charging now: the warning is out of date
         if new.isCharging, old?.isCharging != true { Alerts.remove(Alerts.battery) }
-        guard batteryAlerts, let alert = WatchAlert.of(old, new) else { return }
+        guard batteryAlerts,
+              let alert = WatchAlert.of(old, new, lowLevel: lowBatteryLevel, chargeLevel: chargeAlertLevel) else { return }
         switch alert {
         case .lowBattery(let percent):
             Alerts.show(Alerts.battery, title: "Batería baja del reloj", text: "Queda \(percent)% en \(new.name).")
-        case .fullyCharged:
-            Alerts.show(Alerts.battery, title: "Reloj cargado", text: "\(new.name) está listo para usar.")
+        case .chargeReached(let level):
+            if level >= 100 {
+                Alerts.show(Alerts.battery, title: "Reloj cargado", text: "\(new.name) está listo para usar.")
+            } else {
+                Alerts.show(Alerts.battery, title: "Reloj al \(level)%", text: "\(new.name) alcanzó tu límite de carga (\(level)%).")
+            }
         }
     }
 

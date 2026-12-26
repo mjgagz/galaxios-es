@@ -414,6 +414,11 @@ object PhoneLink {
                     SleepTileService.requestUpdate(app)
                     Complications.updateHealth(app)
                 }
+                if (json.has("moveAlert") || json.has("moveMin")) {
+                    val settings = com.watchbridge.settings.SettingsManager(app)
+                    if (json.has("moveAlert")) settings.setMoveReminder(json.optBoolean("moveAlert", true))
+                    json.optInt("moveMin").takeIf { it in 30..120 }?.let { settings.setMoveReminderMinutes(it) }
+                }
                 // A newly installed iPhone app has none of them: send them all again
                 if (json.optBoolean("fresh")) {
                     WorkoutStore.get(app).forgetSynced()

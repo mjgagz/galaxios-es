@@ -131,6 +131,8 @@ class WatchBridgeService : Service() {
     private var lastObservedState = ConnectionStateMachine.State.IDLE
     private var lastStateChangeMs = SystemClock.elapsedRealtime()
     private var lastGattRefreshMs = 0L
+    @Volatile private var onWristSinceS = 0L
+    @Volatile private var lastOnWrist: Boolean? = null
 
     /** Screen-on nudge: the user just raised their wrist — recover right now, not in minutes. */
     private val screenOnReceiver = object : BroadcastReceiver() {
@@ -367,6 +369,25 @@ class WatchBridgeService : Service() {
                 }
             }
             start()
+        }
+        // Track when the watch was last put on the wrist, and check sedentary reminders every 5 minutes
+        onWristSinceS = System.currentTimeMillis() / 1000
+        lastOnWrist = null
+        serviceScope.launch {
+            healthServer?.monitor?.state?.map { it.onWrist }?.distinctUntilChanged()?.collect { onWrist ->
+                if (onWrist == true && lastOnWrist == false) {
+                    onWristSinceS = System.currentTimeMillis() / 1000
+                }
+                lastOnWrist = onWrist
+            }
+        }
+        serviceScope.launch(Dispatchers.IO) {
+            while (true) {
+                delay(5 * 60_000L)
+                com.watchbridge.health.MoveReminder.checkAndNotify(
+                    this@WatchBridgeService, settings, lastOnWrist, onWristSinceS
+                )
+            }
         }
         sm.onForceRefreshServer = {
             val now = SystemClock.elapsedRealtime()
