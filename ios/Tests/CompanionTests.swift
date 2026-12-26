@@ -322,3 +322,34 @@ final class EcgReadingTests: XCTestCase {
         XCTAssertEqual(legacy.detail, "30 segundos, una derivación")
     }
 }
+
+@MainActor
+final class QuickRepliesTests: XCTestCase {
+    func testDefaultsAddDedupLimitResetAndMessage() throws {
+        let suiteName = "QuickRepliesTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let replies = QuickReplies(store: defaults, key: "replies")
+        XCTAssertEqual(replies.items, QuickReplies.defaults)
+
+        replies.add("  Ya salí  ")
+        replies.add("Ya salí")
+        replies.add("   ")
+        XCTAssertEqual(replies.items.last, "Ya salí")
+        XCTAssertEqual(replies.items.filter { $0 == "Ya salí" }.count, 1)
+
+        replies.add(String(repeating: "x", count: 100))
+        XCTAssertEqual(replies.items.last?.count, QuickReplies.maxLength)
+
+        for i in 1...15 { replies.add("Extra \(i)") }
+        XCTAssertEqual(replies.items.count, QuickReplies.maxCount)
+
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: replies.message) as? [String: Any])
+        XCTAssertEqual(json["t"] as? String, "replies")
+        XCTAssertEqual(json["items"] as? [String], replies.items)
+
+        replies.reset()
+        XCTAssertEqual(replies.items, QuickReplies.defaults)
+    }
+}

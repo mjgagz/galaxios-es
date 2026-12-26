@@ -14,6 +14,7 @@ final class Companion: ObservableObject {
     let agenda = AgendaService()
     let faith = FaithService()
     let shortcuts = ShortcutRunner()
+    let quickReplies = QuickReplies()
     /// Samsung's sensors on the watch, through Galaxios Health.
     let readings = WatchReadings()
     /// From Health, for body composition on the watch.
@@ -125,6 +126,10 @@ final class Companion: ObservableObject {
             guard let self else { return }
             self.link.send(self.shortcuts.message)
         }
+        quickReplies.onChange = { [weak self] in
+            guard let self else { return }
+            self.link.send(self.quickReplies.message)
+        }
         faith.onVerseOff = { [weak self] in self?.link.send(Message.json("forget", ["what": "verse"])) }
         finder.onChange = { [weak self] on in self?.link.send(Message.json("ringing", ["on": on])) }
         camera.canSendPreview = { [weak self] in self?.link.isIdle == true }
@@ -175,6 +180,7 @@ final class Companion: ObservableObject {
         if let message = agenda.message { link.send(message) }
         link.send(faith.message ?? Message.json("forget", ["what": "verse"]))
         link.send(shortcuts.message)
+        link.send(quickReplies.message)
         if let on = waitingDoNotDisturb { setDoNotDisturb(on) }
         if let pending = waitingFocus { setFocus(on: pending.0, dnd: pending.1, dim: pending.2) }
         Task {

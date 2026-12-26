@@ -89,8 +89,6 @@ class ReplyReceiver : BroadcastReceiver() {
         const val ALLOW_HINT =
             "En el iPhone ve a Configuración > Bluetooth, toca ⓘ junto al reloj y activa Mostrar notificaciones."
 
-        private val QUICK_REPLIES = arrayOf("OK", "En camino", "No puedo hablar", "Te llamo luego", "¡Gracias!", "👍")
-
         fun action(context: Context, notifId: Int, conversationKey: String, sender: String): NotificationCompat.Action {
             val intent = Intent(context, ReplyReceiver::class.java)
                 .putExtra(EXTRA_SENDER, sender)
@@ -100,7 +98,10 @@ class ReplyReceiver : BroadcastReceiver() {
             val pending = PendingIntent.getBroadcast(
                 context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
             )
-            val input = RemoteInput.Builder(KEY_TEXT).setLabel("Responder").setChoices(QUICK_REPLIES).build()
+            val choices = com.watchbridge.phone.PhoneLink.quickReplies.value
+                .ifEmpty { com.watchbridge.phone.PhoneLink.DEFAULT_QUICK_REPLIES }
+                .toTypedArray()
+            val input = RemoteInput.Builder(KEY_TEXT).setLabel("Responder").setChoices(choices).build()
             return NotificationCompat.Action.Builder(R.drawable.ic_galaxios, "Responder", pending)
                 .addRemoteInput(input)
                 .setSemanticAction(NotificationCompat.Action.SEMANTIC_ACTION_REPLY)

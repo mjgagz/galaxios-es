@@ -52,6 +52,10 @@ object PhoneLink {
     private const val DEFAULT_STEP_GOAL = 8000
     private const val KEY_SLEEP_GOAL = "sleep_goal_minutes"
     private const val DEFAULT_SLEEP_GOAL = 480
+    private const val KEY_QUICK_REPLIES = "quick_replies"
+    val DEFAULT_QUICK_REPLIES = listOf("OK", "En camino", "No puedo hablar", "Te llamo luego", "¡Gracias!", "👍")
+    private const val MAX_QUICK_REPLIES = 12
+    private const val MAX_QUICK_REPLY_LENGTH = 80
     private const val LARGEST_MESSAGE = Sharing.LARGEST_FILE + 64 * 1024
     private const val LARGE_MESSAGE_PIECES = 40
 
@@ -98,6 +102,10 @@ object PhoneLink {
     /** Daily sleep goal in minutes, as set on the iPhone. */
     val sleepGoalMinutes: StateFlow<Int> = _sleepGoalMinutes.asStateFlow()
 
+    private val _quickReplies = MutableStateFlow(DEFAULT_QUICK_REPLIES)
+    /** Quick reply choices shown on Messages notifications, edited on the iPhone. */
+    val quickReplies: StateFlow<List<String>> = _quickReplies.asStateFlow()
+
     private val _phoneRinging = MutableStateFlow(false)
     val phoneRinging: StateFlow<Boolean> = _phoneRinging.asStateFlow()
 
@@ -142,6 +150,7 @@ object PhoneLink {
         _maxHeartRate.value = prefs.getInt(KEY_MAX_HEART_RATE, DEFAULT_MAX_HEART_RATE)
         _stepGoal.value = prefs.getInt(KEY_STEP_GOAL, DEFAULT_STEP_GOAL)
         _sleepGoalMinutes.value = prefs.getInt(KEY_SLEEP_GOAL, DEFAULT_SLEEP_GOAL)
+        _quickReplies.value = saved(KEY_QUICK_REPLIES, ::parseQuickReplies) ?: DEFAULT_QUICK_REPLIES
         _units.value = Units.of(prefs.getString(KEY_UNITS, null)) ?: Units.default(app)
         _weather.value = saved(KEY_WEATHER, Weather::parse)
         _agenda.value = saved(KEY_AGENDA, Agenda::parse)
@@ -539,7 +548,24 @@ object PhoneLink {
                     else -> Camera.WAITING
                 }
             }
+            "replies" -> {
+                _quickReplies.value = parseQuickReplies(json)
+                prefs.edit().putString(KEY_QUICK_REPLIES, json.toString()).apply()
+            }
         }
+    }
+
+    fun parseQuickReplies(json: JSONObject): List<String> {
+        val array = json.optJSONArray("items") ?: return DEFAULT_QUICK_REPLIES
+        val seen = LinkedHashSet<String>()
+        for (i in 0 until array.length()) {
+            val clean = array.optString(i, "").trim().take(MAX_QUICK_REPLY_LENGTH)
+            if (clean.isNotEmpty()) {
+                seen.add(clean)
+                if (seen.size >= MAX_QUICK_REPLIES) break
+            }
+        }
+        return if (seen.isEmpty()) DEFAULT_QUICK_REPLIES else seen.toList()
     }
 
     /** The tile and the watch face. */

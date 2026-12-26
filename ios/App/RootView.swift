@@ -122,8 +122,11 @@ struct ControlsView: View {
                     NavigationLink { ShortcutsEditor(shortcuts: companion.shortcuts) } label: {
                         IconLabel("Atajos en el reloj", symbol: "bolt.fill", color: .purple)
                     }
+                    NavigationLink { QuickRepliesEditor(replies: companion.quickReplies) } label: {
+                        IconLabel("Respuestas rápidas", symbol: "text.bubble.fill", color: .green)
+                    }
                 } footer: {
-                    Text("Ejecuta tus atajos desde el reloj.")
+                    Text("Ejecuta tus atajos y edita las respuestas rápidas de mensajes desde el reloj.")
                 }
 
                 FaithSection(faith: companion.faith)
@@ -349,5 +352,43 @@ private struct ShortcutsEditor: View {
     private func add() {
         shortcuts.add(name)
         name = ""
+    }
+}
+
+private struct QuickRepliesEditor: View {
+    @ObservedObject var replies: QuickReplies
+    @State private var draft = ""
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(Array(replies.items.enumerated()), id: \.offset) { _, phrase in
+                    Text(phrase)
+                }
+                .onDelete { replies.items.remove(atOffsets: $0) }
+                .onMove { replies.items.move(fromOffsets: $0, toOffset: $1) }
+                if replies.items.count < QuickReplies.maxCount {
+                    HStack {
+                        TextField("Nueva respuesta", text: $draft)
+                            .submitLabel(.done)
+                            .onSubmit(add)
+                        Button("Agregar", action: add)
+                            .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    }
+                }
+            } footer: {
+                Text("Se sincronizan automáticamente con tu reloj para responder mensajes (máximo \(QuickReplies.maxCount)).")
+            }
+            Section {
+                Button("Restablecer predeterminadas") { replies.reset() }
+            }
+        }
+        .navigationTitle("Respuestas rápidas")
+        .toolbar { EditButton() }
+    }
+
+    private func add() {
+        replies.add(draft)
+        draft = ""
     }
 }
