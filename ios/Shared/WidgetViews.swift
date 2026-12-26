@@ -123,3 +123,31 @@ struct SmallStepsView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 }
+
+/// Last night's sleep on the Home Screen.
+struct SmallSleepView: View {
+    let sleep: SleepSnapshot?
+    let goalMinutes: Int
+
+    var body: some View {
+        let progress = sleep?.progress ?? 0
+        VStack(alignment: .leading, spacing: 0) {
+            ProgressRing(progress: progress, color: .teal, lineWidth: 8) {
+                Image(systemName: "bed.double.fill").font(.title3.weight(.semibold)).foregroundStyle(Color.teal)
+            }
+            .frame(width: 62, height: 62)
+            Spacer(minLength: 8)
+            Text(sleep?.durationShort ?? "--")
+                .font(.system(.title, design: .rounded, weight: .semibold))
+                .contentTransition(.numericText())
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text(sleep?.timeRange ?? "Meta \(max(goalMinutes, 1) / 60) h")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    }
+}

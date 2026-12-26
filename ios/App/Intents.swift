@@ -55,6 +55,20 @@ struct StepsIntent: AppIntent {
     }
 }
 
+struct SleepIntent: AppIntent {
+    static let title: LocalizedStringResource = "Consultar sueño de anoche"
+    static let description = IntentDescription("Cuánto dormiste anoche y tus horarios de inicio y fin según tu Galaxy Watch.")
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
+        guard let session = WatchLink.shared.archive.lastNightSleep() else {
+            return .result(value: "", dialog: "Todavía no hay registro de sueño de anoche.")
+        }
+        let summary = "\(session.durationText), de \(session.startTimeText) a \(session.endTimeText)"
+        return .result(value: summary, dialog: "Dormiste \(summary).")
+    }
+}
+
 enum WatchMeasurement: String, AppEnum {
     case heart, oxygen, skin, hrv, body, ecg
 
@@ -157,6 +171,11 @@ struct WatchShortcuts: AppShortcutsProvider {
             intent: StepsIntent(),
             phrases: ["Mis pasos en \(.applicationName)", "Cuántos pasos llevo hoy en \(.applicationName)"],
             shortTitle: "Pasos de hoy", systemImageName: "figure.walk"
+        )
+        AppShortcut(
+            intent: SleepIntent(),
+            phrases: ["Cuánto dormí en \(.applicationName)", "Mi sueño de anoche en \(.applicationName)"],
+            shortTitle: "Sueño de anoche", systemImageName: "bed.double.fill"
         )
     }
 }

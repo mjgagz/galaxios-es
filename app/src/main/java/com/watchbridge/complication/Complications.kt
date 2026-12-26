@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.Icon
+import android.text.format.DateFormat
 import androidx.annotation.DrawableRes
 import androidx.wear.watchface.complications.data.ComplicationData
 import androidx.wear.watchface.complications.data.ComplicationType
@@ -22,6 +23,7 @@ import com.watchbridge.R
 import com.watchbridge.health.HealthRecorder
 import com.watchbridge.health.HealthStore
 import com.watchbridge.health.HealthSummary
+import com.watchbridge.health.SleepSession
 import com.watchbridge.phone.Agenda
 import com.watchbridge.phone.Condition
 import com.watchbridge.phone.PhoneBattery
@@ -30,6 +32,7 @@ import com.watchbridge.service.WatchBridgeService
 import com.watchbridge.ui.FindPhoneActivity
 import com.watchbridge.ui.GlanceActivity
 import com.watchbridge.ui.screens.timeOfDay
+import java.util.Date
 
 /** What Galaxios offers for the watch face: the iPhone's battery, the weather, the next event, health. */
 object Complications {
@@ -38,9 +41,9 @@ object Complications {
         NextEventComplication::class.java
     )
 
-    /** New steps or heart rates. */
+    /** New steps, heart rates, or sleep. */
     fun updateHealth(context: Context) =
-        update(context, StepsComplication::class.java, HeartRateComplication::class.java)
+        update(context, StepsComplication::class.java, HeartRateComplication::class.java, SleepComplication::class.java)
 
     private fun update(context: Context, vararg sources: Class<out PhoneComplication>) = sources.forEach {
         ComplicationDataSourceUpdateRequester.create(context, ComponentName(context, it)).requestUpdateAll()
@@ -123,6 +126,56 @@ class HeartRateComplication : PhoneComplication() {
         else ShortTextComplicationData.Builder(text("$bpm"), text("Pulso $bpm BPM"))
             .setMonochromaticImage(image(R.drawable.ic_health))
             .setTapAction(open(Intent(this, MainActivity::class.java))).build()
+}
+
+class SleepComplication : PhoneComplication() {
+    override fun data(type: ComplicationType): ComplicationData? {
+        if (!HealthRecorder.isEnabled(this)) return null
+        val sleep = HealthSummary.read(HealthStore.get(this)).sleep ?: return null
+        val fmt = DateFormat.getTimeFormat(this)
+        return sleepData(
+            type, sleep, PhoneLink.sleepGoalMinutes.value.coerceAtLeast(1),
+            fmt.format(Date(sleep.start * 1000)), fmt.format(Date(sleep.end * 1000))
+        )
+    }
+
+    override fun getPreviewData(type: ComplicationType) = sleepData(
+        type, SleepSession(0, 7 * 3600L + 30 * 60L, 7 * 3600L + 30 * 60L, 1), 480, "23:15", "06:45"
+    )
+
+    private fun sleepData(
+        type: ComplicationType, sleep: SleepSession, goalMinutes: Int, start: String, end: String
+    ): ComplicationData? {
+        val totalMinutes = (sleep.asleepSeconds / 60L).toInt()
+        val h = totalMinutes / 60
+        val m = totalMinutes % 60
+        val shortText = text(
+            when {
+                h > 0 && m > 0 -> "${h}h%02d".format(m)
+                h > 0 -> "$h h"
+                else -> "${m}m"
+            }
+        )
+        val duration = when {
+            h > 0 && m > 0 -> "$h h $m min"
+            h > 0 -> "$h h"
+            else -> "$m min"
+        }
+        val description = text("Sueño $duration, $start–$end")
+        val icon = image(R.drawable.ic_w_moon)
+        val tap = open(Intent(this, MainActivity::class.java))
+        return when (type) {
+            ComplicationType.RANGED_VALUE -> RangedValueComplicationData.Builder(
+                totalMinutes.coerceAtMost(goalMinutes).toFloat(), 0f, goalMinutes.toFloat(), description
+            ).setText(shortText).setMonochromaticImage(icon).setTapAction(tap).build()
+            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(shortText, description)
+                .setMonochromaticImage(icon).setTapAction(tap).build()
+            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
+                text("$duration · $start–$end"), description
+            ).setTitle(text("Sueño")).setMonochromaticImage(icon).setTapAction(tap).build()
+            else -> null
+        }
+    }
 }
 
 class WeatherComplication : PhoneComplication() {

@@ -129,8 +129,13 @@ struct ControlsView: View {
                     Stepper(value: $companion.stepGoal, in: 1000...50_000, step: 500) {
                         LabeledContent("Pasos diarios", value: companion.stepGoal.formatted())
                     }
+                    Stepper(value: $companion.sleepGoalMinutes, in: 300...720, step: 30) {
+                        let h = companion.sleepGoalMinutes / 60
+                        let m = companion.sleepGoalMinutes % 60
+                        LabeledContent("Sueño diario", value: m == 0 ? "\(h) h" : "\(h) h \(m) min")
+                    }
                 } header: {
-                    Text("Meta")
+                    Text("Metas")
                 }
 
                 Section {

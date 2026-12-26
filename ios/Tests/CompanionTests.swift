@@ -266,6 +266,16 @@ final class StepsSnapshotTests: XCTestCase {
     }
 }
 
+final class SleepSnapshotTests: XCTestCase {
+    func testResetsNextDayAndFormatsDuration() {
+        let today = SleepSnapshot.example
+        XCTAssertNotNil(today.current(on: today.day.addingTimeInterval(3600)))
+        XCTAssertNil(today.current(on: today.day.addingTimeInterval(30 * 3600)))
+        XCTAssertEqual(today.durationShort, "7h 30m")
+        XCTAssertEqual(today.progress, 7.5 / 8.0, accuracy: 0.001)
+    }
+}
+
 final class TrainingSnapshotTests: XCTestCase {
     func testDaysMoveAlong() {
         let today = Calendar.current.startOfDay(for: .now)

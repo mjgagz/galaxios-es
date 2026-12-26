@@ -308,6 +308,22 @@
                 android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
                 android:value="900" />
         </service>
+        <service
+            android:name=".complication.SleepComplication"
+            android:exported="true"
+            android:icon="@drawable/ic_w_moon"
+            android:label="@string/sleep_complication"
+            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data
+                android:name="android.support.wearable.complications.SUPPORTED_TYPES"
+                android:value="RANGED_VALUE,SHORT_TEXT,LONG_TEXT" />
+            <meta-data
+                android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
+                android:value="1800" />
+        </service>
 
         <!-- New steps, heart rates and sleep from the watch's health service -->
         <service
@@ -427,6 +443,21 @@
             <meta-data
                 android:name="androidx.wear.tiles.PREVIEW"
                 android:resource="@drawable/ic_launcher_workout" />
+        </service>
+
+        <!-- Last night's sleep duration, goal ring, and schedule -->
+        <service
+            android:name=".tile.SleepTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_w_moon"
+            android:label="@string/sleep_tile_label"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                android:name="androidx.wear.tiles.PREVIEW"
+                android:resource="@drawable/ic_w_moon" />
         </service>
 
         <!-- Weather, next event and Find iPhone -->

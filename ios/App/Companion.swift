@@ -52,6 +52,15 @@ final class Companion: ObservableObject {
             shareSteps(celebrates: false)
         }
     }
+    /// Daily sleep goal in minutes (default 8 h = 480 min).
+    @Published var sleepGoalMinutes = UserDefaults.standard.object(forKey: "sleepGoalMinutes") as? Int ?? 480 {
+        didSet {
+            guard sleepGoalMinutes != oldValue else { return }
+            UserDefaults.standard.set(sleepGoalMinutes, forKey: "sleepGoalMinutes")
+            hello()
+            shareSleep(forceReload: true)
+        }
+    }
     @Published var batteryAlerts = UserDefaults.standard.object(forKey: "batteryAlerts") as? Bool ?? true {
         didSet { UserDefaults.standard.set(batteryAlerts, forKey: "batteryAlerts") }
     }
@@ -61,6 +70,8 @@ final class Companion: ObservableObject {
 
     private var sharedSteps: StepsSnapshot?
     private var stepsReloadedAt = Date.distantPast
+    private var sharedSleep: SleepSnapshot?
+    private var sleepReloadedAt = Date.distantPast
     private var toldUnits: String?
     private var toldCharging: Bool?
     /// Asked for while the watch was away: told to it when it's back.
@@ -84,7 +95,7 @@ final class Companion: ObservableObject {
         link.onMessage = { [weak self] in self?.receive($0) }
         link.onStatus = { [weak self] in self?.tellBattery(); self?.wakeUp() }
         link.onChange = { [weak self] in self?.watchChanged(from: $0, to: $1) }
-        link.onRecords = { [weak self] in self?.shareSteps() }
+        link.onRecords = { [weak self] in self?.shareSteps(); self?.shareSleep() }
         weather.onUpdate = { [weak self] in self?.link.send($0) }
         agenda.onUpdate = { [weak self] in self?.link.send($0) }
         faith.onVerse = { [weak self] in self?.link.send($0) }
@@ -120,7 +131,8 @@ final class Companion: ObservableObject {
     private func hello() {
         let units = DistanceUnits.current.name
         var hello: [String: Any] = [
-            "maxHR": maxHeartRate, "fresh": library.isNew, "units": units, "goal": stepGoal
+            "maxHR": maxHeartRate, "fresh": library.isNew, "units": units,
+            "goal": stepGoal, "sleepGoal": sleepGoalMinutes
         ]
         if let profile { hello["profile"] = profile }
         let isSent = link.send(Message.json("hello", hello))
@@ -154,6 +166,7 @@ final class Companion: ObservableObject {
         // The region may have been changed in Settings
         if toldUnits != nil, toldUnits != DistanceUnits.current.name { hello() }
         shareSteps()
+        shareSleep()
         weather.refresh(olderThan: 1800)
         if wantsCamera {
             wantsCamera = false
@@ -304,6 +317,29 @@ final class Companion: ObservableObject {
         if isFirst || isReached || isActive || -stepsReloadedAt.timeIntervalSinceNow > 20 * 60 {
             stepsReloadedAt = .now
             WidgetCenter.shared.reloadTimelines(ofKind: StepsSnapshot.widgetKind)
+        }
+    }
+
+    /// Keeps the sleep widget up to date without overloading WidgetKit in the background.
+    private func shareSleep(forceReload: Bool = false) {
+        let today = Calendar.current.startOfDay(for: .now)
+        let session = link.archive.lastNightSleep(now: .now)
+        let new = SleepSnapshot(
+            day: today,
+            start: session?.start,
+            end: session?.end,
+            asleepSeconds: session?.asleepSeconds ?? 0,
+            goalMinutes: sleepGoalMinutes
+        )
+        guard new != sharedSleep || forceReload else { return }
+        let isFirst = sharedSleep == nil || sharedSleep?.goalMinutes != new.goalMinutes
+        sharedSleep = new
+        new.save()
+
+        let isActive = UIApplication.shared.applicationState == .active
+        if forceReload || isFirst || isActive || -sleepReloadedAt.timeIntervalSinceNow > 20 * 60 {
+            sleepReloadedAt = .now
+            WidgetCenter.shared.reloadTimelines(ofKind: SleepSnapshot.widgetKind)
         }
     }
 

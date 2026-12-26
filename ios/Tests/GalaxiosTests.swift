@@ -211,6 +211,33 @@ final class HealthArchiveTests: XCTestCase {
         )
         XCTAssertEqual(mixed.durationText, "7 h 30 min")
     }
+
+    func testSleepRegularityCircularMeanAndGoal() throws {
+        // 23:30 (1410) and 00:30 (30) must average to 00:00 (0), never 12:00 (720)
+        XCTAssertEqual(SleepRegularity.circularMeanMinutes([23 * 60 + 30, 30]), 0)
+        XCTAssertEqual(SleepRegularity.circularMeanMinutes([7 * 60, 8 * 60]), 7 * 60 + 30)
+
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let midnight = calendar.startOfDay(for: now)
+        let midnightOffset = midnight.timeIntervalSince(now)
+        var archive = HealthArchive(file: nil)
+        // Only 1 night -> nil
+        XCTAssertTrue(archive.add([
+            record(1, .sleep, at: midnightOffset - 1800, duration: 8 * 3600, value: 1) // 23:30 -> 07:30 (8h)
+        ], upTo: 1, now: now))
+        XCTAssertNil(archive.sleepRegularity(days: 7, goalMinutes: 480, now: now, calendar: calendar))
+
+        // Add previous night: 00:30 -> 07:30 (7h)
+        XCTAssertTrue(archive.add([
+            record(2, .sleep, at: midnightOffset - 86_400 + 1800, duration: 7 * 3600, value: 1)
+        ], upTo: 2, now: now))
+        let reg = try XCTUnwrap(archive.sleepRegularity(days: 7, goalMinutes: 480, now: now, calendar: calendar))
+        XCTAssertEqual(reg.daysSampled, 2)
+        XCTAssertEqual(reg.goalMetDays, 1)
+        XCTAssertEqual(reg.averageStartMinutes, 0)
+        XCTAssertEqual(reg.averageEndMinutes, 7 * 60 + 30)
+    }
 }
 
 @MainActor
