@@ -35,6 +35,15 @@
       },
       "versions": [
         {
+          "version": "1.7.0",
+          "buildVersion": "1",
+          "date": "2026-12-26",
+          "localizedDescription": "**Novedades (Español)**\n\n- **Ecosistema completo de sueño:** meta diaria configurable (**Reloj › Metas › Sueño diario**) con línea guía en la gráfica (`S`/`M`), **Regularidad (7 días)** con media circular de acostarse/despertar, **Widget de Sueño** (inicio y bloqueo), atajo de Siri (*\"¿Cuánto dormí en Galaxios?\"*), **Tarjeta de Sueño** y **complicación de Sueño** en el reloj.\n- **Modo Noche automático con Enfoque:** interruptor **Modo noche en el reloj** y filtro de Enfoque **Galaxy Watch** que activa No molestar, apaga Pantalla siempre activa / levantar muñeca y baja el brillo, restaurando tus valores diurnos al salir.\n- **Salud proactiva y batería:** aviso de sedentarismo **Hora de moverte** (30–120 min, 9:00–22:00) y alertas configurables de batería baja (10%–30%) y límite de carga (80%–100%).\n- **Respuestas rápidas editables:** agrega, borra, ordena y restablece hasta 12 frases desde **Reloj › Respuestas rápidas**.\n\n**Actualización**\n\nEn el reloj: **Galaxios › Ajustes › Actualización** (sin desinstalar). En el iPhone: instala `Galaxios.ipa` encima con `siboot` (sin perder datos).",
+          "downloadURL": "https://github.com/mjgagz/galaxios-es/releases/download/v1.7.0/Galaxios.ipa",
+          "size": 1760183,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "1.6.3",
           "buildVersion": "1",
           "date": "2026-12-26",
