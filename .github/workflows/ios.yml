@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 45
     defaults:
       run:
@@ -43,6 +43,7 @@ jobs:
               | grep -E '"(failureText|testName)"' || true; exit 1; }
 
       - name: Screenshots
+        if: false
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/screens"
@@ -67,6 +68,7 @@ jobs:
           done
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: false
         with:
           name: screenshots
           path: ${{ runner.temp }}/screens
