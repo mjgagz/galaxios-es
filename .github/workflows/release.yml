@@ -1,0 +1,107 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag
+        required: true
+        default: v1.6.2
+        type: string
+      version_name:
+        description: Android versionName
+        required: true
+        default: 1.6.2
+        type: string
+      version_code:
+        description: Android versionCode
+        required: true
+        default: "10602"
+        type: string
+      ios_run_id:
+        description: GitHub Actions run ID carrying Galaxios-ipa artifact
+        required: true
+        default: "51897393536"
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build, test, and sign Galaxios.apk
+        env:
+          VERSION_NAME: ${{ inputs.version_name }}
+          VERSION_CODE: ${{ inputs.version_code }}
+          KEYSTORE_PASSWORD: galaxios-es-release
+          KEY_ALIAS: galaxios
+          KEY_PASSWORD: galaxios-es-release
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="${JAVA_HOME_21_X64:-${JAVA_HOME_17_X64:-$JAVA_HOME}}"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          java -version
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          KEYSTORE_PATH="$RUNNER_TEMP/galaxios-es.keystore"
+          export KEYSTORE_PATH
+          keytool -genkeypair -v \
+            -keystore "$KEYSTORE_PATH" \
+            -alias "$KEY_ALIAS" \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass "$KEYSTORE_PASSWORD" \
+            -keypass "$KEY_PASSWORD" \
+            -dname "CN=Galaxios ES, OU=Community, O=Galaxios, C=MX"
+          chmod +x ./gradlew
+          ./gradlew testDebugUnitTest assembleRelease --console=plain
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --verbose app/build/outputs/apk/release/app-release.apk
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/Galaxios.apk"
+
+      - name: Download Galaxios.ipa artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IOS_RUN_ID: ${{ inputs.ios_run_id }}
+        run: |
+          set -euo pipefail
+          gh run download "$IOS_RUN_ID" -R "${{ github.repository }}" -n Galaxios-ipa -D "$RUNNER_TEMP"
+          ls -lh "$RUNNER_TEMP/Galaxios.apk" "$RUNNER_TEMP/Galaxios.ipa"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          cat <<'EOF' > "$RUNNER_TEMP/notes.md"
+          Adaptación completa al español (México / Latinoamérica) de Galaxios 1.6.2 para **Galaxy Watch (Wear OS)** e **iPhone (iOS)**.
+
+          ### Novedades
+          - Traducción completa al español de la app del reloj (Wear OS), tarjetas (*tiles*), complicaciones, notificaciones y respuestas rápidas.
+          - Traducción completa al español de la app de iPhone, widgets, controles, atajos de Siri y exportación de PDF del ECG.
+          - Actualizaciones automáticas y catálogo de BariStore (`apps.json`) apuntando a `mjgagz/galaxios-es`.
+          - Flujo de compilación iOS actualizado para `macos-26-intel`.
+
+          ### Archivos
+          - `Galaxios.apk` — firmado y listo para instalar en el reloj sin PC (por ejemplo, con **AnExplorer** por Wi-Fi).
+          - `Galaxios.ipa` — listo para instalar en iPhone sin PC con **BariStore** (fuente: `https://raw.githubusercontent.com/mjgagz/galaxios-es/main/apps.json`).
+
+          ### Nota sobre Apple Salud (HealthKit)
+          Con un Apple ID gratuito, las herramientas de sideloading pueden deshabilitar el acceso directo a Apple Salud (HealthKit). Los datos de salud y entrenamientos se siguen viendo completos dentro de Galaxios y pueden exportarse en CSV, GPX y PDF.
+
+          *Basado en `sherifrahim/galaxios`. Uso personal y de bienestar únicamente; el ECG no es un dispositivo médico.*
+          EOF
+          gh release create "$RELEASE_TAG" \
+            "$RUNNER_TEMP/Galaxios.apk" \
+            "$RUNNER_TEMP/Galaxios.ipa" \
+            --repo "${{ github.repository }}" \
+            --target main \
+            --title "Galaxios Español ${RELEASE_TAG}" \
+            --notes-file "$RUNNER_TEMP/notes.md"
